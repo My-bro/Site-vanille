@@ -1,0 +1,42 @@
+name: Notifications Discord
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+  pull_request_review:
+    types: [submitted]
+  # Toutes les routines du dépôt : CI, déploiements, tâches planifiées.
+  workflow_run:
+    workflows: ["**", "!Notifications Discord"]
+    types: [completed]
+  # Message manuel, utile pour tester ou pour une routine externe.
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Titre du message
+        required: true
+        default: Test du bot
+      message:
+        description: Contenu du message
+        default: Le bot est bien branché sur ce salon.
+      status:
+        description: Résultat à afficher
+        type: choice
+        options: [info, success, failure]
+        default: info
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Envoyer le message
+        run: node .github/discord/notify.mjs
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
