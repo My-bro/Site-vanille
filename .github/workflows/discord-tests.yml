@@ -2,10 +2,10 @@ name: Tests du bot Discord
 
 on:
   pull_request:
-    paths: [".github/discord/**", ".github/workflows/discord*.yml"]
+    paths: [".github/discord/**", "integrations/discord/**", ".github/workflows/discord*.yml"]
   push:
     branches: [main]
-    paths: [".github/discord/**", ".github/workflows/discord*.yml"]
+    paths: [".github/discord/**", "integrations/discord/**", ".github/workflows/discord*.yml"]
 
 permissions:
   contents: read
@@ -18,4 +18,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: node --test .github/discord/notify.test.mjs
+      # Node 24 lit le TypeScript directement.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test .github/discord/notify.test.mjs integrations/discord/orders.test.mjs
