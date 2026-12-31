@@ -9,6 +9,10 @@ Annonce l'activité du dépôt dans le salon Discord `github`.
 | Routine en échec (CI, déploiement, tâche planifiée) | Toujours |
 | Routine réussie | Si planifiée, lancée à la main ou sur la branche principale |
 
+Trois identités, avec leurs photos dans `avatars/` : Vanille PR, Vanille CI/CD (push et PR)
+et Vanille Routines (planifié ou lancé à la main). Discord lit ces photos sur la branche `main`
+du dépôt public : si le dépôt devient privé, il faudra les héberger ailleurs.
+
 ## Branchement
 
 1. Discord : salon `github`, Modifier le salon, Intégrations, Webhooks, Nouveau webhook, Copier l'URL.

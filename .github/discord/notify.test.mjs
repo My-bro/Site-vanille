@@ -47,6 +47,14 @@ test("routines : tous les échecs, succès hors PR seulement", () => {
   assert.equal(buildMessage("workflow_run", run()).embeds[0].fields[2].value, "1 min 5 s");
 });
 
+test("identité selon le type de message", () => {
+  const of = (name, event) => buildMessage(name, event).username;
+  assert.equal(of("pull_request", { action: "opened", sender, pull_request: pr() }), "Vanille PR");
+  assert.equal(of("workflow_run", run()), "Vanille CI/CD");
+  assert.equal(of("workflow_run", run({ event: "schedule" })), "Vanille Routines");
+  assert.equal(of("workflow_dispatch", { sender, inputs: { title: "Test" } }), "Vanille Routines");
+});
+
 test("mentions bloquées et titre limité", () => {
   const message = buildMessage("pull_request", {
     action: "opened", sender, pull_request: pr({ title: `@everyone ${"x".repeat(400)}` }),
