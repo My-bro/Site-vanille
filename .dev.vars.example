@@ -1,0 +1,11 @@
+# `npm run secrets` crée .dev.vars avec les trois premières valeurs.
+ADMIN_PASSWORD=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+
+# Facultatif. Sans clé Brevo, les e-mails restent en aperçu dans l'admin.
+# BREVO_API_KEY=
+# BREVO_LIST_ID=
+# Adresse qui reçoit les nouvelles commandes.
+# ADMIN_EMAIL=
+# DISCORD_ORDERS_WEBHOOK_URL=
