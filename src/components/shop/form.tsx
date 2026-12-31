@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 type FieldProps = React.ComponentProps<"input"> & { label: string; name: string; hint?: string; error?: string };
 
-/** Libellé toujours visible, erreur écrite sous le champ et lue par les lecteurs d'écran. */
+/** Libellé toujours visible, erreur écrite sous le champ et lue par les lecteurs d’écran. */
 export function Field({ label, hint, error, className, required, ...props }: FieldProps) {
   const id = useId();
   return (

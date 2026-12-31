@@ -12,7 +12,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3">Aller au contenu</a>
-      {isDemoPayment() && <p className="bg-secondary px-4 py-2 text-center text-sm">Boutique en démonstration : aucune commande n&apos;est débitée ni expédiée.</p>}
+      {isDemoPayment() && <p className="bg-secondary px-4 py-2 text-center text-sm">Boutique en démonstration, rien n’est débité ni expédié</p>}
       <Header />
       <main id="contenu">{children}</main>
       <Footer />

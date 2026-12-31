@@ -4,13 +4,13 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Photo } from "@/components/photo";
 
-/** Le doigt fait défiler, l'indicateur suit le défilement sur le compositeur. */
+/** Le doigt fait défiler, l’indicateur suit le défilement sur le compositeur. */
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const rail = useRef<HTMLDivElement>(null);
   const move = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth, behavior: "smooth" });
   return (
     <div className="rail-scope relative md:sticky md:top-20">
-      <div ref={rail} className="rail rail-timeline md:rounded-lg" tabIndex={0} role="region" aria-label={`Photos, ${name}`}>
+      <div ref={rail} className="rail rail-timeline [scroll-padding-inline:0] md:rounded-lg" tabIndex={0} role="region" aria-label={`Photos, ${name}`}>
         {photos.map((photo, index) => (
           <div key={photo} className="w-full">
             <Photo name={photo} priority={index === 0} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[4/5] w-full" />

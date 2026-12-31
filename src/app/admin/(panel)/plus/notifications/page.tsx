@@ -17,7 +17,7 @@ export default async function Notifications() {
         <PushButton label="Activer sur cet appareil" />
         <p className="mt-3 text-[15px] text-muted-foreground">Discord : {DISCORD_ORDERS_WEBHOOK_URL ? "relié" : "non relié"}. E-mail : {ADMIN_EMAIL ?? "aucune adresse réglée"}.</p>
       </Panel>
-      {rows.length === 0 ? <Empty>Nouvelles commandes, stocks bas et rétractations s&apos;afficheront ici.</Empty> : (
+      {rows.length === 0 ? <Empty>Nouvelles commandes, stocks bas et rétractations s’afficheront ici.</Empty> : (
         <ul className="divide-y rounded-lg border">{rows.map((row) => <li key={row.id}><Link href={row.url} className="flex min-h-16 items-center gap-3 px-4 py-3"><span className={row.read_at ? "size-2.5" : "size-2.5 rounded-full bg-brown"} /><span className="flex-1"><span className={row.read_at ? "block" : "block font-semibold"}>{row.title}</span><span className="text-sm text-muted-foreground">{row.body}</span></span><span className="text-sm whitespace-nowrap text-muted-foreground">{formatDateTime(row.created_at)}</span></Link></li>)}</ul>
       )}
     </Page>

@@ -5,7 +5,7 @@ import { SOLD } from "./status";
 
 const parisDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" });
 
-/** Chiffre d'affaires par jour, à l'heure de Paris, jours sans vente compris. */
+/** Chiffre d’affaires par jour, à l’heure de Paris, jours sans vente compris. */
 export async function dailySales(days: number) {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   const orders = await all<{ total: number; paid_at: string }>(`SELECT total, paid_at FROM orders WHERE status IN ${SOLD} AND paid_at >= ?`, since);

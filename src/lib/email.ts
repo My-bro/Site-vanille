@@ -58,7 +58,7 @@ export const emails = {
     html: layout({
       title: "Votre colis est en route",
       paragraphs: [
-        `La commande ${orderNumber(order.id)} vient d'être remise à ${order.carrier}.`,
+        `La commande ${orderNumber(order.id)} vient d’être remise à ${order.carrier}.`,
         ...(order.tracking_number ? [`Numéro de suivi : ${order.tracking_number}`] : []),
       ],
       button: trackingButton(order, site),
@@ -69,7 +69,7 @@ export const emails = {
     html: layout({
       title: "Votre commande est arrivée",
       paragraphs: [
-        "Rangez vos gousses dans leur tube fermé, à l'abri de la lumière et à température ambiante. Évitez le réfrigérateur, qui les dessèche.",
+        "Rangez vos gousses dans leur tube fermé, à l’abri de la lumière et à température ambiante. Évitez le réfrigérateur, qui les dessèche.",
         "Quelque chose ne va pas ? Répondez simplement à cet e-mail.",
       ],
       button: trackingButton(order, site),
@@ -87,7 +87,7 @@ export const emails = {
     subject: `Commande ${orderNumber(order.id)} remboursée`,
     html: layout({
       title: "Votre remboursement est lancé",
-      paragraphs: [`Nous remboursons ${formatPrice(order.total)} pour la commande ${orderNumber(order.id)}, sur le moyen de paiement utilisé à l'achat.`],
+      paragraphs: [`Nous remboursons ${formatPrice(order.total)} pour la commande ${orderNumber(order.id)}, sur le moyen de paiement utilisé à l’achat.`],
       button: trackingButton(order, site),
     }),
   }),
@@ -114,7 +114,7 @@ export const emails = {
     subject: `${product} est de retour`,
     html: layout({
       title: "De retour en stock",
-      paragraphs: [`${product} est à nouveau disponible. Vous nous aviez demandé de vous prévenir, c'est le seul message que vous recevrez à ce sujet.`],
+      paragraphs: [`${product} est à nouveau disponible. Vous nous aviez demandé de vous prévenir, c’est le seul message que vous recevrez à ce sujet.`],
       button: { label: "Voir le produit", url },
     }),
   }),
@@ -130,7 +130,7 @@ export const emails = {
 };
 
 /**
- * Sans clé Brevo, l'e-mail est seulement gardé en aperçu dans l'admin.
+ * Sans clé Brevo, l’e-mail est seulement gardé en aperçu dans l’admin.
  * En mode "sandbox", Brevo vérifie la requête sans rien envoyer.
  */
 export async function sendEmail(recipient: string, { subject, html }: Email) {
@@ -166,7 +166,7 @@ export async function sendEmail(recipient: string, { subject, html }: Email) {
   );
 }
 
-/** Range l'inscrit dans la liste Brevo, uniquement en mode réel. */
+/** Range l’inscrit dans la liste Brevo, uniquement en mode réel. */
 export async function syncContact(email: string) {
   const { BREVO_API_KEY, BREVO_LIST_ID, EMAIL_MODE } = await getEnv();
   if (!BREVO_API_KEY || EMAIL_MODE !== "live") return;

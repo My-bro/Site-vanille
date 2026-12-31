@@ -20,15 +20,15 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative isolate flex min-h-[calc(100svh-9.5rem)] flex-col justify-end overflow-hidden bg-primary text-white md:min-h-[42rem]">
-        <Photo name="gousses-hero" priority sizes="100vw" className="absolute inset-0 -z-20 size-full" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#1c0f09]/90 via-[#1c0f09]/35 to-transparent" />
-        <div className="shell pt-40 pb-8 md:pb-16">
-          <h1 className="title max-w-[11ch] text-[clamp(2.75rem,13vw,6.5rem)]">La vanille, noire et souple</h1>
-          <p className="mt-4 max-w-md text-lg text-white/85">Des gousses Bourbon de Madagascar, charnues, brillantes, prêtes à fendre.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button asChild size="lg" variant="secondary" className="bg-white max-md:w-full hover:bg-white/90"><Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link></Button>
-          </div>
+      {/* La photo garde sa lumière et le texte son contraste : deux surfaces, aucun voile. */}
+      <section className="flex min-h-[calc(100svh-10.5rem)] flex-col bg-primary text-white md:min-h-[40rem] md:flex-row-reverse">
+        <div className="relative min-h-72 flex-1 overflow-hidden md:flex-[1.25]">
+          <Photo name="gousses-hero" priority sizes="(min-width: 768px) 56vw, 100vw" className="absolute inset-0 size-full object-[62%_50%]" />
+        </div>
+        <div className="flex flex-col justify-center px-5 pt-7 pb-7 md:flex-1 md:px-14 lg:pl-[max(3.5rem,calc((100vw-80rem)/2+1.25rem))]">
+          <h1 className="title text-[clamp(2.6rem,11.5vw,3.5rem)] lg:text-7xl">La vanille, noire et souple</h1>
+          <p className="mt-3 max-w-md text-lg text-white/80">Des gousses Bourbon de Madagascar, charnues, brillantes, prêtes à fendre.</p>
+          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white hover:bg-white/90 md:self-start"><Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link></Button>
         </div>
       </section>
 
@@ -39,7 +39,7 @@ export default async function Home() {
         </div>
         <div className="rail shell gap-4 md:grid md:grid-cols-4 md:gap-6">
           {vanilla.slice(0, 4).map((product) => (
-            <div key={product.id} className="w-[68vw] max-w-72 scroll-ml-5 md:w-auto md:max-w-none"><ProductCard product={product} sizes="(min-width: 768px) 25vw, 68vw" /></div>
+            <div key={product.id} className="w-[68vw] max-w-72 md:w-auto md:max-w-none"><ProductCard product={product} sizes="(min-width: 768px) 25vw, 68vw" /></div>
           ))}
         </div>
         {thresholds.length > 0 && <p className="shell mt-8 text-[15px] text-muted-foreground">Livraison offerte dès {formatPrice(Math.min(...thresholds))} en France métropolitaine.</p>}
@@ -49,7 +49,7 @@ export default async function Home() {
         <div className="overflow-hidden"><Photo name="pollinisation" sizes="(min-width: 768px) 50vw, 100vw" className="drift aspect-[4/5] w-full md:h-full" /></div>
         <div className="flex flex-col justify-center px-5 py-14 md:px-16">
           <h2 className="title text-4xl md:text-6xl">Une fleur, un jour, un geste</h2>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">La fleur de vanille ne vit qu&apos;une journée. À Madagascar, aucun insecte ne la féconde : il faut passer liane par liane et marier la fleur à la main. Neuf mois plus tard, la gousse est mûre. Le plus long reste à faire.</p>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">La fleur de vanille ne vit qu’une journée. À Madagascar, aucun insecte ne la féconde : il faut passer liane par liane et marier la fleur à la main. Neuf mois plus tard, la gousse est mûre. Le plus long reste à faire.</p>
           <Button asChild size="lg" className="mt-8 md:self-start"><Link href="/vanille-de-madagascar">Suivre une gousse, de la fleur au tube</Link></Button>
         </div>
       </section>
@@ -62,10 +62,10 @@ export default async function Home() {
       </section>
 
       <section className="border-t py-14 md:py-24">
-        <h2 className="title shell mb-6 text-4xl md:text-5xl">Que faire d&apos;une gousse ?</h2>
+        <h2 className="title shell mb-6 text-4xl md:text-5xl">Que faire d’une gousse ?</h2>
         <div className="rail shell gap-4 md:grid md:grid-cols-3 md:gap-8">
           {uses.map((use) => (
-            <div key={use.title} className="w-[80vw] max-w-96 scroll-ml-5 md:w-auto md:max-w-none">
+            <div key={use.title} className="w-[80vw] max-w-96 md:w-auto md:max-w-none">
               <Photo name={use.photo} sizes="(min-width: 768px) 33vw, 80vw" className="aspect-[4/3] w-full rounded-lg" />
               <h3 className="title mt-4 text-2xl">{use.title}</h3>
               <p className="mt-1.5 leading-relaxed text-muted-foreground">{use.text}</p>

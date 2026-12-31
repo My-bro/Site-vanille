@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { uploadPhoto } from "@/app/actions/admin";
 import { Photo } from "@/components/photo";
 
-/** Réduit la photo dans le navigateur : l'envoi reste léger, même depuis un téléphone. */
+/** Réduit la photo dans le navigateur : l’envoi reste léger, même depuis un téléphone. */
 async function resize(source: ImageBitmap, width: number) {
   const scale = Math.min(1, width / source.width);
   const canvas = document.createElement("canvas");
@@ -38,7 +38,7 @@ export function PhotoPicker({ initial, max }: { initial: string[]; max: number }
       if ("error" in result) toast.error(result.error);
       else setPhotos((current) => [...current, result.name].slice(-max));
     } catch {
-      toast.error("Cette image n'a pas pu être lue. Essayez un JPEG ou un PNG.");
+      toast.error("Cette image n’a pas pu être lue. Essayez un JPEG ou un PNG.");
     }
     setBusy(false);
     if (input.current) input.current.value = "";

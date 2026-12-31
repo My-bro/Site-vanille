@@ -7,7 +7,7 @@ import { setCartCode } from "@/lib/cart";
 
 const SEEN = "createur-vu";
 
-/** Applique le code d'un créateur et compte la visite, une fois par session. */
+/** Applique le code d’un créateur et compte la visite, une fois par session. */
 export async function applyCreatorCode(code: string) {
   if (sessionStorage.getItem(SEEN) === code) return;
   sessionStorage.setItem(SEEN, code);

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { BadgeCheck } from "lucide-react";
 import { applyCreatorCode } from "./visit-tracker";
 
-/** Le code s'applique tout seul : personne n'a à le recopier. */
+/** Le code s’applique tout seul : personne n’a à le recopier. */
 export function CreatorCode({ code, discountPct, name }: { code: string; discountPct: number; name: string }) {
   useEffect(() => {
     applyCreatorCode(code).catch(() => {});

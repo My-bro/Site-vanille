@@ -10,7 +10,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
   );
 }
 
-/** Information que seul le propriétaire connaît. Reste voyante tant qu'elle n'est pas remplacée. */
+/** Information que seul le propriétaire connaît. Reste voyante tant qu’elle n’est pas remplacée. */
 export const Todo = ({ children }: { children: React.ReactNode }) => (
   <mark className="rounded-sm bg-[#ffe9b8] px-1.5 py-0.5 font-semibold text-foreground">À compléter : {children}</mark>
 );

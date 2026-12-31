@@ -25,7 +25,7 @@ export function SalesChart({ days }: { days: Day[] }) {
           </button>
         ))}
       </div>
-      <p className="mt-1.5 flex justify-between text-sm text-muted-foreground"><span>{formatShortDate(`${days[0].day}T12:00:00Z`)}</span><span>Aujourd&apos;hui</span></p>
+      <p className="mt-1.5 flex justify-between text-sm text-muted-foreground"><span>{formatShortDate(`${days[0].day}T12:00:00Z`)}</span><span>Aujourd’hui</span></p>
     </div>
   );
 }

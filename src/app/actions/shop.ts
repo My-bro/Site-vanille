@@ -17,10 +17,10 @@ const cartSchema = z
   .array(z.object({ variantId: z.number().int().positive(), quantity: z.number().int().min(1).max(MAX_QUANTITY) }))
   .max(40);
 const codeSchema = z.string().trim().max(40).nullable();
-const email = z.email("Vérifiez l'adresse e-mail, par exemple nom@domaine.fr").trim().toLowerCase().max(200);
+const email = z.email("Vérifiez l’adresse e-mail, par exemple nom@domaine.fr").trim().toLowerCase().max(200);
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max);
 
-const tooMany: FormState = { ok: false, message: "Trop d'essais. Patientez quelques minutes puis réessayez." };
+const tooMany: FormState = { ok: false, message: "Trop d’essais. Patientez quelques minutes puis réessayez." };
 
 const fieldErrors = (error: z.ZodError) =>
   Object.fromEntries(error.issues.map((issue) => [String(issue.path[0]), issue.message]).reverse());
@@ -63,12 +63,12 @@ export async function placeOrder(_: FormState, form: FormData): Promise<FormStat
   } catch (error) {
     if (error instanceof OrderError) return { ok: false, message: error.message };
     console.error("Commande impossible", error);
-    return { ok: false, message: "La commande n'a pas pu être enregistrée. Rien n'a été débité, réessayez." };
+    return { ok: false, message: "La commande n’a pas pu être enregistrée. Rien n’a été débité, réessayez." };
   }
   redirect(destination);
 }
 
-/** Simule la réponse d'un prestataire de paiement. Sans effet dès qu'un vrai prestataire est branché. */
+/** Simule la réponse d’un prestataire de paiement. Sans effet dès qu’un vrai prestataire est branché. */
 export async function answerDemoPayment(token: string, accepted: boolean) {
   const order = await getOrderByToken(token);
   if (!order || !isDemoPayment() || order.payment_provider !== "test") redirect("/");
@@ -88,14 +88,14 @@ export async function subscribe(_: FormState, form: FormData): Promise<FormState
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   if (!(await rateLimit("subscribe", 5, 3600))) return tooMany;
   await afterResponse(subscribeEmail(parsed.data, "site", await siteOrigin()));
-  return { ok: true, message: "C'est noté, à très vite dans votre boîte mail." };
+  return { ok: true, message: "C’est noté, à très vite dans votre boîte mail." };
 }
 
 export async function requestStockAlert(_: FormState, form: FormData): Promise<FormState> {
   const parsed = z.object({ email, variantId: z.coerce.number().int().positive() }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   if (!(await rateLimit("alert", 10, 3600))) return tooMany;
-  if (!(await first("SELECT 1 FROM variants WHERE id = ?", parsed.data.variantId))) return { ok: false, message: "Ce format n'existe plus." };
+  if (!(await first("SELECT 1 FROM variants WHERE id = ?", parsed.data.variantId))) return { ok: false, message: "Ce format n’existe plus." };
   await run("INSERT INTO stock_alerts (variant_id, email, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", parsed.data.variantId, parsed.data.email, nowIso());
   return { ok: true, message: "Nous vous écrirons dès son retour." };
 }
@@ -114,7 +114,7 @@ export async function withdraw(_: FormState, form: FormData): Promise<FormState>
   const { number, name, detail } = parsed.data;
   const order = await getOrder(orderIdFromNumber(number) || 0);
   if (!order || order.email !== parsed.data.email) {
-    return { ok: false, message: "Aucune commande ne correspond à ce numéro et à cet e-mail. Les deux figurent dans l'e-mail de confirmation." };
+    return { ok: false, message: "Aucune commande ne correspond à ce numéro et à cet e-mail. Les deux figurent dans l’e-mail de confirmation." };
   }
   const now = nowIso();
   await run("INSERT INTO withdrawals (order_id, name, email, detail, created_at) VALUES (?, ?, ?, ?, ?)", order.id, name, order.email, detail, now);
@@ -125,7 +125,7 @@ export async function withdraw(_: FormState, form: FormData): Promise<FormState>
       addNotification("withdrawal", `Rétractation, commande ${orderNumber(order.id)}`, name, `/admin/commandes/${order.id}`),
     ]),
   );
-  return { ok: true, message: `Votre rétractation est enregistrée. L'accusé de réception part à ${order.email}.` };
+  return { ok: true, message: `Votre rétractation est enregistrée. L’accusé de réception part à ${order.email}.` };
 }
 
 export async function findOrder(_: FormState, form: FormData): Promise<FormState> {

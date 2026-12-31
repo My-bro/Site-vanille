@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { getProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Boutique", description: "Gousses, poudre et extrait de vanille de Madagascar, et une sélection d'épices.", alternates: { canonical: "/boutique" } };
+export const metadata: Metadata = { title: "Boutique", description: "Gousses et extrait de vanille de Madagascar, et une sélection d’épices.", alternates: { canonical: "/boutique" } };
 
 const shelves = [
   { id: undefined, label: "Tout", title: "La boutique" },

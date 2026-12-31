@@ -37,7 +37,7 @@ function write(next: Cart) {
 
 function listen(listener: () => void) {
   listeners.add(listener);
-  // Garde plusieurs onglets d'accord entre eux.
+  // Garde plusieurs onglets d’accord entre eux.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== KEY) return;
     cart = null;

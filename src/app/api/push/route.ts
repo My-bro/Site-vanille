@@ -7,7 +7,7 @@ const schema = z.object({
   endpoint: z.string().max(1000).refine(isPushEndpoint),
   p256dh: z.string().regex(/^[\w-]{80,100}$/),
   auth: z.string().regex(/^[\w-]{16,40}$/),
-  /** Jeton de suivi. Absent : appareil de l'admin. */
+  /** Jeton de suivi. Absent : appareil de l’admin. */
   token: z.string().max(80).optional(),
 });
 

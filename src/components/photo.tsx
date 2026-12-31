@@ -7,7 +7,7 @@ const photos = manifest as Record<string, Entry>;
 const MEDIA_WIDTHS = [640, 1280, 2560];
 
 type Props = {
-  /** Nom d'une photo du site, ou "media:<id>:<largeur>x<hauteur>" pour une photo déposée dans l'admin. */
+  /** Nom d’une photo du site, ou "media:<id>:<largeur>x<hauteur>" pour une photo déposée dans l’admin. */
   name: string;
   alt?: string;
   sizes: string;
@@ -16,7 +16,7 @@ type Props = {
   priority?: boolean;
 };
 
-/** Le navigateur choisit la taille exacte pour l'écran, jusqu'à la 4K, sans jamais agrandir. */
+/** Le navigateur choisit la taille exacte pour l’écran, jusqu’à la 4K, sans jamais agrandir. */
 export function Photo({ name, alt, sizes, className, priority }: Props) {
   const loading = priority
     ? ({ loading: "eager", fetchPriority: "high", decoding: "sync" } as const)
@@ -45,9 +45,9 @@ export function Photo({ name, alt, sizes, className, priority }: Props) {
   if (!photo) return <div className={cn("bg-secondary", className)} />;
   const set = (format: string) => photo.widths.map((w) => `/photos/${name}-${w}.${format} ${w}w`).join(", ");
   return (
-    <picture className="contents">
+    <picture className="contents [&>source]:hidden">
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img
         src={`/photos/${name}-${photo.widths[Math.min(1, photo.widths.length - 1)]}.webp`}
         srcSet={set("webp")}

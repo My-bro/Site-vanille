@@ -19,7 +19,7 @@ export default async function Delivery() {
             <div key={method.id} className="flex items-baseline justify-between gap-6 py-4">
               <div>
                 <strong className="block">{method.name}</strong>
-                <span className="text-muted-foreground">Commandé aujourd&apos;hui, reçu entre le {formatLongDate(from)} et le {formatLongDate(to)}</span>
+                <span className="text-muted-foreground">Commandé aujourd’hui, reçu entre le {formatLongDate(from)} et le {formatLongDate(to)}</span>
               </div>
               <div className="text-right whitespace-nowrap">
                 <span className="block font-semibold tabular-nums">{formatPrice(method.price)}</span>
@@ -32,13 +32,13 @@ export default async function Delivery() {
       <p className="mt-3 text-muted-foreground">Dates calculées en jours ouvrés, hors week-ends et jours fériés.</p>
 
       <h2>Suivre un colis</h2>
-      <p>Le lien de suivi se trouve dans l&apos;e-mail de confirmation. Vous pouvez aussi retrouver votre commande avec son numéro et votre e-mail, sur la page <Link href="/suivi">Suivre ma commande</Link>.</p>
+      <p>Le lien de suivi se trouve dans l’e-mail de confirmation. Vous pouvez aussi retrouver votre commande avec son numéro et votre e-mail, sur la page <Link href="/suivi">Suivre ma commande</Link>.</p>
 
       <h2>Colis abîmé, perdu ou incomplet</h2>
       <p>Écrivez-nous avec le numéro de commande et une photo si possible : <Todo>adresse e-mail de contact</Todo>. Nous renvoyons le produit ou vous remboursons.</p>
 
-      <h2>Changer d&apos;avis</h2>
-      <p>Vous avez 14 jours après la réception pour renoncer à votre achat, sans donner de raison. Les produits scellés doivent ne pas avoir été ouverts, pour des raisons d&apos;hygiène.</p>
+      <h2>Changer d’avis</h2>
+      <p>Vous avez 14 jours après la réception pour renoncer à votre achat, sans donner de raison. Les produits scellés doivent ne pas avoir été ouverts, pour des raisons d’hygiène.</p>
       <p><Link href="/retractation">Renoncer au contrat ici</Link></p>
     </LegalPage>
   );

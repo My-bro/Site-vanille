@@ -33,7 +33,7 @@ export default async function CreatorEditor({ params }: PageProps<"/admin/create
         </Panel>
         <Panel title="Sa page">
           <div className="grid gap-4">
-            <TextField label="Phrase d'accueil" name="headline" defaultValue={creator?.headline} />
+            <TextField label="Phrase d’accueil" name="headline" defaultValue={creator?.headline} />
             <LongField label="Son mot, avec ses propres mots" name="message" defaultValue={creator?.message} hint="Affiché entre guillemets et signé. À faire valider par le créateur." />
             <div className="max-w-40"><p className="mb-2 text-sm font-medium">Sa photo</p><PhotoPicker initial={creator?.photo ? [creator.photo] : []} max={1} /></div>
           </div>

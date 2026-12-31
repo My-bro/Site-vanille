@@ -29,7 +29,7 @@ const slugify = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export async function signIn(_: AdminState, form: FormData): Promise<AdminState> {
-  if (!(await rateLimit("login", 8, 900))) return { ok: false, message: "Trop d'essais. Réessayez dans 15 minutes." };
+  if (!(await rateLimit("login", 8, 900))) return { ok: false, message: "Trop d’essais. Réessayez dans 15 minutes." };
   if (!(await openSession(String(form.get("password") ?? "")))) return { ok: false, message: "Mot de passe incorrect." };
   redirect("/admin");
 }
@@ -52,21 +52,21 @@ export async function closeWithdrawal(id: number) {
 }
 
 const productSchema = z.object({
-  name: words(80).min(1, "Le produit a besoin d'un nom"),
+  name: words(80).min(1, "Le produit a besoin d’un nom"),
   tagline: words(200),
   description: words(3000),
   category: z.enum(["vanille", "epices"]),
   origin: words(120),
   usage: words(1500),
   storage: words(1500),
-  position: whole(999, "Vérifiez l'ordre d'affichage"),
+  position: whole(999, "Vérifiez l’ordre d’affichage"),
   active: z.string().optional(),
   specs: words(2000),
 });
 
 const variantSchema = z.object({
   id: whole(1e9, "Format inconnu"),
-  label: words(60).min(1, "Chaque format a besoin d'un nom"),
+  label: words(60).min(1, "Chaque format a besoin d’un nom"),
   weight: z.string().transform((value) => Number(value.replace(",", "."))).refine((value) => value > 0, "Indiquez le poids de chaque format, en grammes"),
   price: euros,
   stock: whole(100_000, "Vérifiez les stocks"),
@@ -115,7 +115,7 @@ export async function saveProduct(id: number, _: AdminState, form: FormData): Pr
     ...variants.data.map((variant, index) => {
       const shown = Number(form.getAll("variant_seen")[index]);
       return known.has(variant.id)
-        ? // On applique l'écart saisi, pas la valeur : une vente faite pendant l'édition n'est pas perdue.
+        ? // On applique l’écart saisi, pas la valeur : une vente faite pendant l’édition n’est pas perdue.
           db.prepare("UPDATE variants SET label = ?, weight_g = ?, price = ?, stock = MAX(0, stock + ?), position = ? WHERE id = ?").bind(variant.label, variant.weight, variant.price, variant.stock - shown, index, variant.id)
         : db.prepare("INSERT INTO variants (product_id, label, weight_g, price, stock, position) VALUES (?, ?, ?, ?, ?, ?)").bind(productId, variant.label, variant.weight, variant.price, variant.stock, index);
     }),
@@ -142,11 +142,11 @@ const PHOTO_WIDTHS = [640, 1280, 2560];
 export async function uploadPhoto(form: FormData): Promise<{ name: string } | { error: string }> {
   await requireAdmin();
   const { MEDIA } = await getEnv();
-  if (!MEDIA) return { error: "Le stockage des photos (R2) n'est pas activé sur ce déploiement." };
+  if (!MEDIA) return { error: "Le stockage des photos (R2) n’est pas activé sur ce déploiement." };
   const size = z.string().regex(/^\d{2,5}x\d{2,5}$/).safeParse(form.get("size"));
   const files = PHOTO_WIDTHS.map((width) => form.get(String(width)));
   if (!size.success || !files.every((file): file is File => file instanceof File && file.type === "image/webp" && file.size < 8_000_000)) {
-    return { error: "Cette image n'a pas pu être préparée. Essayez un JPEG ou un PNG." };
+    return { error: "Cette image n’a pas pu être préparée. Essayez un JPEG ou un PNG." };
   }
   const id = crypto.randomUUID();
   await Promise.all(files.map(async (file, index) => MEDIA.put(`${id}-${PHOTO_WIDTHS[index]}.webp`, await file.arrayBuffer())));
@@ -226,9 +226,9 @@ export async function markNotificationsRead() {
 
 export async function sendTestEmail(_: AdminState, form: FormData): Promise<AdminState> {
   await requireAdmin();
-  const recipient = z.email("Vérifiez l'adresse e-mail").safeParse(String(form.get("email") ?? "").trim());
+  const recipient = z.email("Vérifiez l’adresse e-mail").safeParse(String(form.get("email") ?? "").trim());
   if (!recipient.success) return invalid(recipient.error);
   await sendEmail(recipient.data, emails.welcome(await siteOrigin()));
   revalidatePath("/admin/plus/messages");
-  return { ok: true, message: "Message traité, son état s'affiche en tête de liste." };
+  return { ok: true, message: "Message traité, son état s’affiche en tête de liste." };
 }

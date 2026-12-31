@@ -4,7 +4,7 @@ import { buildPushRequest, type PushSubscription } from "./webpush";
 
 export type PushMessage = { title: string; body: string; url: string };
 
-/** orderId null : appareils de l'admin. */
+/** orderId null : appareils de l’admin. */
 export async function sendPush(orderId: number | null, message: PushMessage) {
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, EMAIL_FROM } = await getEnv();
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return;
@@ -21,7 +21,7 @@ export async function sendPush(orderId: number | null, message: PushMessage) {
           subject: `mailto:${EMAIL_FROM}`,
         });
         const response = await fetch(subscription.endpoint, { ...request, signal: AbortSignal.timeout(8000) });
-        // 404 et 410 : l'appareil s'est désabonné.
+        // 404 et 410 : l’appareil s’est désabonné.
         if (response.status === 404 || response.status === 410) {
           await run("DELETE FROM push_subscriptions WHERE endpoint = ?", subscription.endpoint);
         } else if (!response.ok) console.error(`Push refusé : statut ${response.status}`);

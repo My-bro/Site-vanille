@@ -7,7 +7,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "d1_databases": [
-    // Sans database_id : wrangler crée la base au premier déploiement et la relie à ce nom.
+    // scripts/deploy.mjs crée la base et ajoute son identifiant au moment du déploiement.
     { "binding": "DB", "database_name": "site-vanille", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "site-vanille-media" }],

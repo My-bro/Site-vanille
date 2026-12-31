@@ -41,7 +41,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/commandes/
             <SubmitButton size="lg" formAction={updateOrder.bind(null, order.id, next)}>{actions[next]}</SubmitButton>
             {others.map((status) => <SubmitButton key={status} variant={status === "shipped" ? "outline" : "ghost"} className={status === "shipped" ? "" : "text-destructive"} formAction={updateOrder.bind(null, order.id, status)}>{actions[status]}</SubmitButton>)}
           </form>
-          <p className="mt-3 text-sm text-muted-foreground">Le client est prévenu à chaque étape, sauf au début de la préparation. Un remboursement se fait d&apos;abord chez le prestataire de paiement.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Le client est prévenu à chaque étape, sauf au début de la préparation. Un remboursement se fait d’abord chez le prestataire de paiement.</p>
         </Panel>
       )}
       <div className="grid gap-x-4 md:grid-cols-2">

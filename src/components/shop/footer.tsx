@@ -14,7 +14,7 @@ export function Footer() {
       <div className="shell grid gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
         <div>
           <p className="title mb-3 text-3xl">Prévenus au prochain arrivage</p>
-          <p className="mb-5 max-w-sm text-white/75">Un e-mail quand un lot de vanille arrive, quelques idées de cuisine, rien d&apos;autre.</p>
+          <p className="mb-5 max-w-sm text-white/75">Un e-mail quand un lot de vanille arrive, quelques idées de cuisine, rien d’autre.</p>
           <NewsletterForm />
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">

@@ -8,7 +8,7 @@ type Support = "server" | "none" | "install" | "ready";
 
 const support = (): Support => {
   if ("PushManager" in window && "serviceWorker" in navigator) return "ready";
-  // Sur iPhone, les notifications n'existent qu'une fois le site ajouté à l'écran d'accueil.
+  // Sur iPhone, les notifications n’existent qu’une fois le site ajouté à l’écran d’accueil.
   return /iPhone|iPad/.test(navigator.userAgent) ? "install" : "none";
 };
 
@@ -20,7 +20,7 @@ export function PushButton({ token, label }: { token?: string; label: string }) 
   const [message, setMessage] = useState("");
 
   if (state === "server" || state === "none") return null;
-  if (state === "install") return <p className="text-[15px] text-muted-foreground">Pour recevoir des notifications sur iPhone : touchez Partager, puis « Sur l&apos;écran d&apos;accueil », et ouvrez le site depuis son icône.</p>;
+  if (state === "install") return <p className="text-[15px] text-muted-foreground">Pour recevoir des notifications sur iPhone : touchez Partager, puis « Sur l’écran d’accueil », et ouvrez le site depuis son icône.</p>;
   if (status === "done") return <p role="status" className="flex items-center gap-2 font-medium text-success"><BellRing className="size-5" /> Notifications activées sur cet appareil</p>;
 
   const enable = async () => {
@@ -34,10 +34,10 @@ export function PushButton({ token, label }: { token?: string; label: string }) 
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(publicKey) });
       const { endpoint, keys } = subscription.toJSON();
       const response = await fetch("/api/push", { method: "POST", body: JSON.stringify({ endpoint, ...keys, token }) });
-      if (!response.ok) throw new Error("L'activation a échoué. Réessayez.");
+      if (!response.ok) throw new Error("L’activation a échoué. Réessayez.");
       setStatus("done");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "L'activation a échoué. Réessayez.");
+      setMessage(error instanceof Error ? error.message : "L’activation a échoué. Réessayez.");
       setStatus("error");
     }
   };

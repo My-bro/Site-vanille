@@ -69,7 +69,7 @@ export async function isAdmin() {
   return Boolean(await first("SELECT 1 FROM sessions WHERE id = ? AND expires_at > ?", await sha256(token), nowIso()));
 }
 
-/** À appeler en tête de chaque page et de chaque action de l'admin. */
+/** À appeler en tête de chaque page et de chaque action de l’admin. */
 export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/connexion");
 }

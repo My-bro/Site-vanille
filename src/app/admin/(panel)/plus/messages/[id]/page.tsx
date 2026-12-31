@@ -11,7 +11,7 @@ export default async function Message({ params }: PageProps<"/admin/plus/message
     <Page title={message.subject} back="/admin/plus/messages">
       <p className="mb-4 text-muted-foreground">À {message.recipient}</p>
       {message.error && <p className="mb-4 rounded-md bg-destructive/8 p-3 text-destructive">{message.error}</p>}
-      <iframe title="Aperçu de l'e-mail" sandbox="" srcDoc={message.html} className="h-[70svh] w-full rounded-lg border" />
+      <iframe title="Aperçu de l’e-mail" sandbox="" srcDoc={message.html} className="h-[70svh] w-full rounded-lg border" />
     </Page>
   );
 }

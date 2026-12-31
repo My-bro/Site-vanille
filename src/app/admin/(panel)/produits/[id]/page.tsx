@@ -30,9 +30,9 @@ export default async function ProductEditor({ params }: PageProps<"/admin/produi
             </fieldset>
             <TextField label="Origine" name="origin" defaultValue={product?.origin} placeholder="Sava, Madagascar" />
             <LongField label="Caractéristiques" name="specs" hint="Une par ligne, sous la forme « Longueur : 16 à 18 cm »" defaultValue={product?.specs.map((spec) => spec.join(" : ")).join("\n")} />
-            <LongField label="Comment l'utiliser" name="usage" defaultValue={product?.usage} />
+            <LongField label="Comment l’utiliser" name="usage" defaultValue={product?.usage} />
             <LongField label="Comment la garder" name="storage" defaultValue={product?.storage} />
-            <TextField label="Ordre d'affichage" name="position" inputMode="numeric" hint="Le plus petit nombre passe en premier." defaultValue={product?.position ?? products.length + 1} />
+            <TextField label="Ordre d’affichage" name="position" inputMode="numeric" hint="Le plus petit nombre passe en premier." defaultValue={product?.position ?? products.length + 1} />
             <SwitchField label="Visible en boutique" name="active" defaultChecked={product?.active ?? true} />
           </div>
         </Panel>

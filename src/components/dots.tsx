@@ -1,6 +1,6 @@
 /**
  * Le poinçon : à Madagascar, les familles marquaient chaque gousse de leur motif
- * avec un petit outil de bois garni de pointes. Le logo et les numéros d'étape
+ * avec un petit outil de bois garni de pointes. Le logo et les numéros d’étape
  * reprennent ce tracé en points.
  */
 const glyphs: Record<string, string[]> = {

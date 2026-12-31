@@ -13,7 +13,7 @@ import { useMedia } from "@/lib/use-media";
 export function QuantityStepper({ value, max = MAX_QUANTITY, min = 0, label, onChange }: { value: number; max?: number; min?: number; label: string; onChange: (value: number) => void }) {
   return (
     <div className="flex items-center rounded-md border border-input" role="group" aria-label={`Quantité, ${label}`}>
-      <button type="button" className="grid size-11 place-items-center disabled:opacity-35" disabled={value <= min} aria-label={value === 1 && min === 0 ? "Retirer l'article" : "Diminuer"} onClick={() => onChange(value - 1)}>
+      <button type="button" className="grid size-11 place-items-center disabled:opacity-35" disabled={value <= min} aria-label={value === 1 && min === 0 ? "Retirer l’article" : "Diminuer"} onClick={() => onChange(value - 1)}>
         <Minus className="size-4" />
       </button>
       <span key={value} className="pop w-6 text-center font-semibold tabular-nums" aria-live="polite">{value}</span>
@@ -76,7 +76,7 @@ export function CartDrawer({ freeFrom }: { freeFrom: number | null }) {
         </div>
         {items.length === 0 ? (
           <div className="px-5 pt-4 pb-10">
-            <p className="mb-6 text-muted-foreground">Il est vide pour l&apos;instant. Les gousses Gourmet sont un bon début.</p>
+            <p className="mb-6 text-muted-foreground">Il est vide pour l’instant. Les gousses Gourmet sont un bon début.</p>
             <Button asChild size="lg" className="w-full" onClick={() => setCartOpen(false)}><Link href="/boutique">Voir la boutique</Link></Button>
           </div>
         ) : (

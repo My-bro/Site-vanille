@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
           <BuyBox
             product={{ slug: product.slug, name: product.name, photo: product.photos[0] ?? null }}
             variants={product.variants}
-            delivery={soonest ? `Commandé aujourd'hui, livré dès le ${formatLongDate(soonest.from)}.` : ""}
+            delivery={soonest ? `Commandé aujourd’hui, livré dès le ${formatLongDate(soonest.from)}.` : ""}
           />
           <div className="mt-8">
             <Details
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
                     </dl>
                   </>
                 ) },
-                ...(product.usage ? [{ title: "Comment l'utiliser", content: product.usage }] : []),
+                ...(product.usage ? [{ title: "Comment l’utiliser", content: product.usage }] : []),
                 ...(product.storage ? [{ title: "Comment la garder", content: product.storage }] : []),
                 { title: "Livraison et retours", content: (
                   <ul className="grid gap-2">
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
       <section className="py-16">
         <h2 className="title shell mb-6 text-3xl md:text-4xl">À glisser dans le même colis</h2>
         <div className="rail shell gap-4 md:grid md:grid-cols-4 md:gap-6">
-          {related.map((item) => <div key={item.id} className="w-[46vw] max-w-60 scroll-ml-5 md:w-auto md:max-w-none"><ProductCard product={item} sizes="(min-width: 768px) 25vw, 46vw" /></div>)}
+          {related.map((item) => <div key={item.id} className="w-[46vw] max-w-60 md:w-auto md:max-w-none"><ProductCard product={item} sizes="(min-width: 768px) 25vw, 46vw" /></div>)}
         </div>
       </section>
     </>

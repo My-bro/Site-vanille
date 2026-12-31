@@ -40,7 +40,7 @@ function CodeField({ quote }: { quote: Quote | null }) {
     try {
       const result = await getQuote(items.map(({ variantId, quantity }) => ({ variantId, quantity })), value, null);
       if (result.code) setCartCode({ code: result.code, discountPct: result.discountPct });
-      else setError("Ce code n'existe pas ou n'est plus actif.");
+      else setError("Ce code n’existe pas ou n’est plus actif.");
     } catch {
       setError("Vérification impossible. Réessayez.");
     }
@@ -48,7 +48,7 @@ function CodeField({ quote }: { quote: Quote | null }) {
   };
   return (
     <details className="group">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium underline underline-offset-4"><Tag className="size-4" aria-hidden />J&apos;ai un code</summary>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium underline underline-offset-4"><Tag className="size-4" aria-hidden />J’ai un code</summary>
       <div className="mt-1 flex items-end gap-2">
         <Field label="Code" name="promo" required error={error || undefined} value={value} autoCapitalize="characters" autoComplete="off" className="flex-1"
           onChange={(event) => { setValue(event.target.value); setError(""); }}
@@ -119,10 +119,10 @@ export function Checkout({ methods, demo, refused }: { methods: CheckoutMethod[]
         setFetched({ key, quote: next });
         if (!next.codeValid) {
           setCartCode(null);
-          toast.error("Ce code n'est plus actif, il a été retiré.");
+          toast.error("Ce code n’est plus actif, il a été retiré.");
         }
         if (next.adjusted) toast.warning("Le stock a changé, nous avons ajusté votre panier.");
-        // Prix et quantités affichés s'alignent toujours sur ceux du serveur.
+        // Prix et quantités affichés s’alignent toujours sur ceux du serveur.
         const fresh = next.lines.map(({ variantId, quantity, slug, name, label, price, photo }) => ({ variantId, quantity, slug, name, label, price, photo }));
         const shown = items.map(({ variantId, quantity, price }) => [variantId, quantity, price]);
         if (JSON.stringify(shown) !== JSON.stringify(fresh.map(({ variantId, quantity, price }) => [variantId, quantity, price]))) replaceItems(fresh);
@@ -149,7 +149,7 @@ export function Checkout({ methods, demo, refused }: { methods: CheckoutMethod[]
     return (
       <div className="shell py-16 text-center">
         <h1 className="title text-4xl">Votre panier est vide</h1>
-        <p className="mt-3 mb-6 text-muted-foreground">Ajoutez une gousse ou deux, on s&apos;occupe du reste.</p>
+        <p className="mt-3 mb-6 text-muted-foreground">Ajoutez une gousse ou deux, on s’occupe du reste.</p>
         <Button asChild size="lg"><Link href="/boutique">Voir la boutique</Link></Button>
       </div>
     );
@@ -167,7 +167,7 @@ export function Checkout({ methods, demo, refused }: { methods: CheckoutMethod[]
     <form ref={form} onSubmit={submit} noValidate className="mx-auto grid max-w-6xl px-5 pt-6 pb-16 md:grid-cols-[1.2fr_1fr] md:gap-16 md:pt-10">
       <div>
         <h1 className="title mb-4 text-4xl md:text-5xl">Commande</h1>
-        {refused && <div className="mb-4"><FormMessage ok={false} message="Le paiement n'a pas abouti et rien n'a été débité. Votre panier est intact, vous pouvez réessayer." /></div>}
+        {refused && <div className="mb-4"><FormMessage ok={false} message="Le paiement n’a pas abouti et rien n’a été débité. Votre panier est intact, vous pouvez réessayer." /></div>}
 
         <details className="group mb-2 rounded-lg bg-secondary px-4 md:hidden">
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 font-medium">
@@ -216,13 +216,13 @@ export function Checkout({ methods, demo, refused }: { methods: CheckoutMethod[]
         </Step>
 
         <Step title="Paiement">
-          <p className="mb-4 text-muted-foreground">{demo ? "Démonstration : l'écran suivant imite la page d'une banque. Aucune carte n'est demandée." : "Vous payez à l'étape suivante, sur la page sécurisée de notre prestataire."}</p>
+          <p className="mb-4 text-muted-foreground">{demo ? "Démonstration : l’écran suivant imite la page d’une banque. Aucune carte n’est demandée." : "Vous payez à l’étape suivante, sur la page sécurisée de notre prestataire."}</p>
           <Field label="Un mot pour nous" name="note" maxLength={500} error={errors.note} className="mb-5" />
           <input type="hidden" name="cart" value={cart} />
           <input type="hidden" name="code" value={code?.code ?? ""} />
           <input type="hidden" name="total" value={quote?.totals.total ?? ""} />
           {state.message && <div className="mb-4"><FormMessage {...state} /></div>}
-          {failed && <div className="mb-4"><FormMessage ok={false} message="Le total n'a pas pu être calculé. Vérifiez votre connexion et rechargez la page." /></div>}
+          {failed && <div className="mb-4"><FormMessage ok={false} message="Le total n’a pas pu être calculé. Vérifiez votre connexion et rechargez la page." /></div>}
           <Button size="lg" className="h-15 w-full" disabled={pending || !quote}>
             {pending ? "Enregistrement…" : quote ? `Commander et payer ${formatPrice(quote.totals.total)}` : "Calcul du total…"}
           </Button>

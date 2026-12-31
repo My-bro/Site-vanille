@@ -10,7 +10,7 @@ export const statusLabels: Record<OrderStatus, string> = {
   refunded: "Remboursée",
 };
 
-/** Passages permis depuis chaque état. Le premier est l'étape suivante normale. */
+/** Passages permis depuis chaque état. Le premier est l’étape suivante normale. */
 export const transitions: Record<OrderStatus, OrderStatus[]> = {
   pending: ["paid", "cancelled"],
   paid: ["preparing", "shipped", "refunded"],
@@ -21,5 +21,5 @@ export const transitions: Record<OrderStatus, OrderStatus[]> = {
   refunded: [],
 };
 
-/** États qui comptent dans le chiffre d'affaires. */
+/** États qui comptent dans le chiffre d’affaires. */
 export const SOLD = "('paid', 'preparing', 'shipped', 'delivered')";

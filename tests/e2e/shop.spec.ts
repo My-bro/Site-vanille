@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 test.afterEach(() => {
-  // Une page introuvable demandée exprès n'est pas une erreur du site.
+  // Une page introuvable demandée exprès n’est pas une erreur du site.
   expect(problems.filter((problem) => !/404 \(Not Found\)/.test(problem))).toEqual([]);
 });
 
@@ -45,7 +45,7 @@ test.describe("Panier", () => {
     await page.goto("/boutique");
     await page.getByRole("button", { name: /^Ajouter Poivre noir/ }).click();
     await expect(cart(page).getByText("Poivre noir en grains")).toBeVisible();
-    await cart(page).getByRole("button", { name: "Retirer l'article" }).click();
+    await cart(page).getByRole("button", { name: "Retirer l’article" }).click();
     await expect(cart(page).getByText(/Il est vide/)).toBeVisible();
   });
 });
@@ -61,7 +61,7 @@ test.describe("Commande", () => {
     await expect(page.getByLabel("Code postal")).toHaveValue("69001");
     await expect(page.getByLabel("Ville")).toHaveValue("Lyon");
     await page.getByRole("button", { name: /Commander et payer/ }).click();
-    await expect(page.getByText("Vérifiez l'adresse e-mail, par exemple nom@domaine.fr")).toBeVisible();
+    await expect(page.getByText("Vérifiez l’adresse e-mail, par exemple nom@domaine.fr")).toBeVisible();
     await expect(page.getByText("Indiquez votre nom")).toBeVisible();
     await expect(page.getByLabel("Prénom")).toHaveValue("Camille");
     await expect(page.getByLabel("Numéro et rue")).toHaveValue("8 Rue des Lilas");
@@ -71,7 +71,7 @@ test.describe("Commande", () => {
     const before = stockOf(1);
     await addFirstFormat(page);
     await order(page, "refusé");
-    await expect(page.getByText(/rien n'a été débité/)).toBeVisible();
+    await expect(page.getByText(/rien n’a été débité/)).toBeVisible();
     await expect(page.getByLabel("Prénom")).toBeVisible();
     expect(lastOrder().status).toBe("cancelled");
     expect(stockOf(1)).toBe(before);
@@ -118,12 +118,12 @@ test.describe("Admin", () => {
       await page.getByRole("button", { name: "Se connecter" }).click();
       await answered;
     }
-    await expect(page.getByText(/Trop d'essais/)).toBeVisible();
+    await expect(page.getByText(/Trop d’essais/)).toBeVisible();
   });
 });
 
 test.describe("Créateur, de la page à la commission", () => {
-  test("se crée dans l'admin", async ({ page }) => {
+  test("se crée dans l’admin", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/createurs/nouveau");
     await page.getByLabel("Nom affiché").fill("Léa Cuisine");
@@ -145,7 +145,7 @@ test.describe("Créateur, de la page à la commission", () => {
     discord.messages.length = 0;
     await addFirstFormat(page);
     await order(page, "accepté");
-    await expect(page.getByRole("heading", { name: "Merci Camille, c'est confirmé" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Merci Camille, c’est confirmé" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Panier", exact: true }).first()).toBeVisible();
     const placed = lastOrder();
     // 12,90 € moins 10 %, plus 3,90 € de livraison ; 12 % de commission sur 11,61 €.
@@ -171,15 +171,15 @@ test.describe("Créateur, de la page à la commission", () => {
     const summary = page.locator("details", { hasText: "Voir le panier" });
     await expect(summary.getByText(/-1,29\s€/)).toBeVisible();
     await summary.getByRole("button", { name: "Retirer le code" }).click();
-    await summary.getByText("J'ai un code").click();
+    await summary.getByText("J’ai un code").click();
     await summary.getByLabel("Code", { exact: true }).fill("RIEN");
     await summary.getByRole("button", { name: "Appliquer" }).click();
-    await expect(summary.getByText("Ce code n'existe pas ou n'est plus actif.")).toBeVisible();
+    await expect(summary.getByText("Ce code n’existe pas ou n’est plus actif.")).toBeVisible();
   });
 });
 
-test.describe("Vie d'une commande", () => {
-  test("va jusqu'à la livraison et prévient le client", async ({ page }) => {
+test.describe("Vie d’une commande", () => {
+  test("va jusqu’à la livraison et prévient le client", async ({ page }) => {
     const { id, token } = lastOrder();
     await signIn(page);
     await page.goto(`/admin/commandes/${id}`);
@@ -205,7 +205,7 @@ test.describe("Vie d'une commande", () => {
     expect(discord.messages.join()).not.toContain("Camille");
   });
 
-  test("un remboursement avant l'envoi rend le stock", async ({ page }) => {
+  test("un remboursement avant l’envoi rend le stock", async ({ page }) => {
     await addFirstFormat(page);
     await order(page, "accepté");
     const stock = stockOf(1);
@@ -263,6 +263,8 @@ test.describe("Catalogue", () => {
     await page.getByRole("button", { name: "Retirer", exact: true }).nth(1).click();
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect.poll(() => sql("SELECT id FROM variants WHERE product_id = 6").length).toBe(1);
+    // La base change avant l’écran : on repart d’une page à jour avant de ressaisir.
+    await page.reload();
     await page.getByLabel("Prix (€)").fill("abc");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Vérifiez les prix, par exemple 12,90")).toBeVisible();
@@ -325,14 +327,14 @@ test.describe("Service client", () => {
     for (let i = 0; i < 2; i++) {
       await page.goto("/");
       await page.locator("#newsletter-email").fill("lettre@example.com");
-      await page.getByRole("button", { name: "S'inscrire" }).click();
-      await expect(page.getByText(/C'est noté/)).toBeVisible();
+      await page.getByRole("button", { name: "S’inscrire" }).click();
+      await expect(page.getByText(/C’est noté/)).toBeVisible();
     }
     await expect.poll(() => sql("SELECT id FROM emails WHERE recipient = 'lettre@example.com'").length).toBe(1);
   });
 });
 
-test.describe("Tenue à l'écran", () => {
+test.describe("Tenue à l’écran", () => {
   const shop = ["/", "/boutique", "/boutique?rayon=epices", "/produit/gousses-gourmet", "/produit/feve-tonka", "/vanille-de-madagascar", "/c/lea-cuisine", "/commande", "/suivi", "/retractation", "/livraison", "/conditions", "/mentions-legales", "/confidentialite", "/credits"];
   const admin = ["/admin", "/admin/commandes?etat=toutes", "/admin/commandes/2", "/admin/produits", "/admin/produits/1", "/admin/createurs", "/admin/createurs/1", "/admin/plus", "/admin/plus/livraison", "/admin/plus/paiement", "/admin/plus/messages", "/admin/plus/notifications", "/admin/plus/clients"];
 

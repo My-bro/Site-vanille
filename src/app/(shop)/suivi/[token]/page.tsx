@@ -40,7 +40,7 @@ export default async function Tracking({ params, searchParams }: PageProps<"/sui
     <div className="mx-auto max-w-2xl px-5 py-10">
       {thanks && <ClearCart />}
       <p className="text-muted-foreground">Commande {orderNumber(order.id)}</p>
-      <h1 className="title mt-1 text-4xl md:text-5xl">{thanks ? `Merci ${order.first_name}, c'est confirmé` : headlines[order.status]}</h1>
+      <h1 className="title mt-1 text-4xl md:text-5xl">{thanks ? `Merci ${order.first_name}, c’est confirmé` : headlines[order.status]}</h1>
       {active && order.status !== "delivered" && <p className="mt-3 text-lg text-muted-foreground">Livraison prévue du {formatLongDate(order.eta_from)} au {formatLongDate(order.eta_to)}.</p>}
       {thanks && <p className="mt-2 text-muted-foreground">La confirmation part à {order.email}.</p>}
       {order.status === "pending" && <Link href={`/paiement-test/${order.token}`} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Reprendre le paiement</Link>}

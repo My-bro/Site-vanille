@@ -2,7 +2,7 @@ import { getCreatorByCode } from "@/lib/catalog";
 import { nowIso, run } from "@/lib/db";
 import { rateLimit } from "@/lib/security";
 
-/** Compte une visite venue d'un créateur : un total par jour, aucune donnée personnelle. */
+/** Compte une visite venue d’un créateur : un total par jour, aucune donnée personnelle. */
 export async function POST(request: Request) {
   const code = (await request.text()).slice(0, 40);
   const creator = await getCreatorByCode(code);

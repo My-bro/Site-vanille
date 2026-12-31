@@ -78,7 +78,7 @@ export function Header() {
   );
 }
 
-/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l'écran. Masquée là où un bouton d'achat prend sa place. */
+/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran. Masquée là où un bouton d’achat prend sa place. */
 export function TabBar() {
   const pathname = usePathname();
   const count = useCount();

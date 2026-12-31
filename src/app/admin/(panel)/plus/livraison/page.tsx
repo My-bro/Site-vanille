@@ -29,7 +29,7 @@ export default async function Shipping() {
   const methods = await all<ShippingMethod & { active: number }>("SELECT * FROM shipping_methods ORDER BY position, id");
   return (
     <Page title="Livraison" back="/admin/plus">
-      <p className="mb-5 max-w-2xl text-muted-foreground">Le client voit une date d&apos;arrivée calculée sur ces délais, week-ends et jours fériés exclus. Les étiquettes se feront ici une fois le transporteur choisi.</p>
+      <p className="mb-5 max-w-2xl text-muted-foreground">Le client voit une date d’arrivée calculée sur ces délais, week-ends et jours fériés exclus. Les étiquettes se feront ici une fois le transporteur choisi.</p>
       {methods.map((method) => <Panel key={method.id} title={method.name}><MethodForm method={method} /></Panel>)}
       <Panel title="Nouveau mode"><MethodForm key={methods.length} /></Panel>
     </Page>

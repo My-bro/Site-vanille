@@ -6,7 +6,7 @@ type Source = { title: string; page: string; author: string; licence: string; li
 export const metadata: Metadata = { title: "Crédits photos" };
 
 export default function Credits() {
-  // Une photo peut servir sous plusieurs noms : elle n'est créditée qu'une fois.
+  // Une photo peut servir sous plusieurs noms : elle n’est créditée qu’une fois.
   const photos = [...new Map(Object.values(sources as Record<string, Source>).map((source) => [source.page, source])).values()];
   return (
     <div className="mx-auto max-w-2xl px-5 py-12">

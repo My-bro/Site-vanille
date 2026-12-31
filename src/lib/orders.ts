@@ -57,7 +57,7 @@ export type Quote = {
   totals: Totals;
 };
 
-/** Seule source des prix : le navigateur n'envoie que des identifiants et des quantités. */
+/** Seule source des prix : le navigateur n’envoie que des identifiants et des quantités. */
 export async function quoteCart(cart: CartLine[], code: string | null, methodId: number | null): Promise<Quote> {
   const [products, methods, creator] = await Promise.all([
     getProducts(),
@@ -110,7 +110,7 @@ export async function createOrder(cart: CartLine[], code: string | null, methodI
   const orderId = "(SELECT id FROM orders WHERE token = ?)";
 
   try {
-    // Un batch D1 est une transaction : si un stock passait sous zéro, rien n'est écrit.
+    // Un batch D1 est une transaction : si un stock passait sous zéro, rien n’est écrit.
     await db.batch([
       db
         .prepare(
@@ -164,13 +164,13 @@ export const markPaid = (orderId: number, site: string) => changeStatus(orderId,
 
 type Change = { site?: string; message?: string; tracking?: string; silent?: boolean };
 
-/** Point de passage unique de tous les changements d'état. Renvoie false si le passage n'est pas permis. */
+/** Point de passage unique de tous les changements d’état. Renvoie false si le passage n’est pas permis. */
 export async function changeStatus(orderId: number, to: OrderStatus, { site = "", message, tracking, silent }: Change = {}) {
   const order = await getOrder(orderId);
   if (!order || !transitions[order.status].includes(to)) return false;
   const db = await getDb();
   const now = nowIso();
-  // La condition sur l'ancien état empêche deux appels simultanés d'agir deux fois.
+  // La condition sur l’ancien état empêche deux appels simultanés d’agir deux fois.
   const updated = await run(
     `UPDATE orders SET status = ?1, paid_at = CASE WHEN ?1 = 'paid' THEN ?2 ELSE paid_at END,
        tracking_number = COALESCE(?3, tracking_number) WHERE id = ?4 AND status = ?5`,
@@ -178,7 +178,7 @@ export async function changeStatus(orderId: number, to: OrderStatus, { site = ""
   );
   if (!updated.meta.changes) return false;
 
-  // Le stock revient tant que le colis n'est pas parti.
+  // Le stock revient tant que le colis n’est pas parti.
   const restock = (to === "cancelled" || to === "refunded") && ["pending", "paid", "preparing"].includes(order.status);
   await db.batch([
     db.prepare("INSERT INTO order_events (order_id, message, created_at) VALUES (?, ?, ?)").bind(orderId, message ?? statusLabels[to], now),

@@ -36,10 +36,10 @@ export default async function Orders({ searchParams }: PageProps<"/admin/command
         <Search className="absolute top-3.5 left-3.5 size-5 text-muted-foreground" aria-hidden />
         <input type="search" name="q" defaultValue={query} aria-label="Chercher une commande" placeholder="Numéro, nom ou e-mail" className="h-12 w-full rounded-md border border-input pr-3 pl-11 text-base" />
       </form>
-      <nav className="rail -mx-4 mb-4 gap-2 px-4" aria-label="États">
+      <nav className="rail -mx-4 mb-4 [scroll-padding-inline:1rem] gap-2 px-4" aria-label="États">
         {filters.map((option) => <Link key={option.id} href={link({ etat: option.id })} aria-current={option === filter ? "page" : undefined} className={cn("flex h-11 items-center rounded-md border px-4 font-medium", option === filter ? "border-foreground bg-foreground text-white" : "border-input")}>{option.label}</Link>)}
       </nav>
-      {orders.length === 0 ? <Empty>{query ? `Aucune commande pour « ${query} ».` : filter.id === "a-traiter" ? "Rien à préparer pour l'instant." : "Aucune commande ici."}</Empty> : (
+      {orders.length === 0 ? <Empty>{query ? `Aucune commande pour « ${query} ».` : filter.id === "a-traiter" ? "Rien à préparer pour l’instant." : "Aucune commande ici."}</Empty> : (
         <ul className="divide-y rounded-lg border">
           {orders.slice(0, PAGE).map((order) => (
             <li key={order.id}>
