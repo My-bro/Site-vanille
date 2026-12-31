@@ -10,6 +10,22 @@ const COLORS = {
   neutral: 0x8a8a8a,
 };
 
+// Une identité par type de message. Discord télécharge les images depuis ce dépôt public.
+const AVATARS =
+  "https://raw.githubusercontent.com/My-bro/Site-vanille/main/.github/discord/avatars";
+const IDENTITIES = {
+  pr: { username: "Vanille PR", avatar_url: `${AVATARS}/pr.png` },
+  ci: { username: "Vanille CI/CD", avatar_url: `${AVATARS}/ci-cd.png` },
+  routine: { username: "Vanille Routines", avatar_url: `${AVATARS}/routines.png` },
+};
+
+function identity(eventName, event) {
+  if (eventName.startsWith("pull_request")) return IDENTITIES.pr;
+  // Une CI ou un déploiement part d'un push ou d'une PR, le reste est une routine.
+  const ci = ["push", "pull_request"].includes(event.workflow_run?.event);
+  return ci ? IDENTITIES.ci : IDENTITIES.routine;
+}
+
 const cut = (text, max) => {
   const value = String(text ?? "").trim();
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
@@ -126,7 +142,7 @@ export function buildMessage(eventName, event) {
   const result = BUILDERS[eventName]?.(event);
   if (!result) return null;
   return {
-    username: "Vanille Bot",
+    ...identity(eventName, event),
     embeds: [result],
     // Un titre de PR ne doit jamais pouvoir notifier tout le serveur.
     allowed_mentions: { parse: [] },

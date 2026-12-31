@@ -1,0 +1,21 @@
+name: Tests du bot Discord
+
+on:
+  pull_request:
+    paths: [".github/discord/**", ".github/workflows/discord*.yml"]
+  push:
+    branches: [main]
+    paths: [".github/discord/**", ".github/workflows/discord*.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node --test .github/discord/notify.test.mjs
