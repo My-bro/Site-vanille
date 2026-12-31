@@ -1,0 +1,20 @@
+const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const longDate = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
+const shortDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
+const dateTime = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+
+export const formatPrice = (cents: number) => euros.format(cents / 100);
+
+/** Prix au kilo, obligatoire pour les denrées vendues au poids. */
+export const formatPricePerKg = (cents: number, grams: number) =>
+  `${euros.format(Math.round((cents / grams) * 1000) / 100)}/kg`;
+
+export const formatWeight = (grams: number) =>
+  `${grams.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} g`;
+
+export const formatLongDate = (iso: string) => longDate.format(new Date(iso));
+export const formatShortDate = (iso: string) => shortDate.format(new Date(iso));
+export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
+
+export const orderNumber = (id: number) => String(1000 + id);
+export const orderIdFromNumber = (number: string) => Number(number.replace(/\D/g, "")) - 1000;

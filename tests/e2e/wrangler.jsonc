@@ -1,0 +1,15 @@
+{
+  // Réglages des tests de bout en bout. Aucune de ces valeurs ne sert en production.
+  "name": "site-vanille-e2e",
+  "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{ "binding": "DB", "database_name": "site-vanille-e2e", "database_id": "e2e", "migrations_dir": "../../migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "site-vanille-e2e" }],
+  "vars": {
+    "EMAIL_MODE": "sandbox",
+    "EMAIL_FROM": "bonjour@example.com",
+    "ADMIN_EMAIL": "admin@example.com",
+    "ADMIN_PASSWORD": "mot-de-passe-de-test",
+    "DISCORD_ORDERS_WEBHOOK_URL": "http://127.0.0.1:3199/webhook"
+  }
+}
