@@ -404,7 +404,7 @@ test.describe("Barre du pouce", () => {
     expect(Math.abs(buy!.y + buy!.height - nav!.y)).toBeLessThanOrEqual(1);
     // En bas de page, rien du pied de page ne reste caché derrière.
     await page.locator("#page").evaluate((node) => node.scrollTo(0, node.scrollHeight));
-    const last = await page.locator("footer > nav").boundingBox();
+    const last = await page.getByRole("navigation", { name: "Informations légales" }).boundingBox();
     expect(last!.y + last!.height).toBeLessThanOrEqual(buy!.y + 1);
   });
 });
