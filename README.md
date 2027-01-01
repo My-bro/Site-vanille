@@ -68,6 +68,9 @@ recherche sont tenus à l'écart.
 **Les photos des pages.** Elles sont décrites dans `photos/` et préparées par
 `scripts/photos.mjs`. Gardez les mêmes noms et tout le site suit.
 
+**La police des titres.** « Gousse » est dessinée par `scripts/police.py` : chaque trait est une gousse,
+avec son crochet et sa pointe. Modifiez un tracé, relancez le script, et `src/fonts/gousse.woff2` est refait.
+
 **Les prix, stocks et textes de départ** sont des exemples, à vérifier dans l'admin.
 
 ## Avant d'ouvrir

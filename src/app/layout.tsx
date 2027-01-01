@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Young_Serif } from "next/font/google";
+import { Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { brand } from "@/lib/brand";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
-const title = Young_Serif({ variable: "--font-title", subsets: ["latin", "latin-ext"], weight: "400" });
+// « Gousse », dessinée pour la boutique par scripts/police.py.
+const title = localFont({ variable: "--font-title", src: "../fonts/gousse.woff2", weight: "400", fallback: ["Georgia", "serif"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
