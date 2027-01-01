@@ -1,4 +1,3 @@
-import { Dots } from "@/components/dots";
 import { Photo } from "@/components/photo";
 
 const steps = [
@@ -11,16 +10,13 @@ const steps = [
 export function Story() {
   return (
     <section className="rail-scope overflow-hidden bg-primary py-16 text-white md:py-28">
-      <h2 className="title shell text-4xl md:text-6xl">Plus d’un an pour une gousse</h2>
+      <h2 className="title shell text-[2.75rem] md:text-7xl">Plus d’un an pour une gousse</h2>
       <ol className="rail rail-timeline shell mt-8 gap-4 md:mt-12 md:gap-8" tabIndex={0} aria-label="Les étapes de préparation">
         {steps.map((step, index) => (
           <li key={step.title} className="w-[82vw] max-w-104">
-            <div className="relative">
-              <Photo name={step.photo} sizes="(min-width: 768px) 26rem, 82vw" className="aspect-[4/5] w-full rounded-lg" />
-              <Dots text={String(index + 1)} className="absolute top-4 left-4 h-16 text-white" />
-            </div>
-            <h3 className="title mt-5 text-3xl">{step.title}</h3>
-            <p className="mt-1 font-semibold text-[#dcb896]">{step.time}</p>
+            <Photo name={step.photo} sizes="(min-width: 768px) 26rem, 82vw" className="aspect-[4/5] w-full rounded-lg" />
+            <h3 className="title mt-5 text-3xl">{index + 1}. {step.title}</h3>
+            <p className="mt-2 font-medium text-[#dcb896]">{step.time}</p>
             <p className="mt-2 leading-relaxed text-white/80">{step.text}</p>
           </li>
         ))}

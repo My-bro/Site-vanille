@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { House, Leaf, Menu, ShoppingBag, Store, X } from "lucide-react";
-import { Dots } from "@/components/dots";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { brand } from "@/lib/brand";
 import { setCartOpen, useCart } from "@/lib/cart";
@@ -30,9 +29,8 @@ function CartButton({ className }: { className?: string }) {
 
 export function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label={`${brand.name}, accueil`}>
-      <Dots text={brand.letter} className="h-6 text-brown" />
-      <span className="title text-2xl whitespace-nowrap">{brand.name}</span>
+    <Link href="/" className="flex min-h-11 items-center" aria-label={`${brand.name}, accueil`}>
+      <span className="title pt-1 text-[1.75rem] font-normal whitespace-nowrap">{brand.name}</span>
     </Link>
   );
 }

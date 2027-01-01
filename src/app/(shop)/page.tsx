@@ -20,22 +20,22 @@ export default async function Home() {
 
   return (
     <>
-      {/* La photo garde sa lumière et le texte son contraste : deux surfaces, aucun voile. */}
-      <section className="flex min-h-[calc(100svh-10.5rem)] flex-col bg-primary text-white md:min-h-[40rem] md:flex-row-reverse">
-        <div className="relative min-h-72 flex-1 overflow-hidden md:flex-[1.25]">
-          <Photo name="gousses-hero" priority sizes="(min-width: 768px) 56vw, 100vw" className="absolute inset-0 size-full object-[62%_50%]" />
+      {/* Téléphone et tablette : photo puis aplat brun. Grand écran : texte posé sur le tissu clair de la photo, sans voile. */}
+      <section className="relative flex min-h-[calc(100svh-10.5rem)] flex-col bg-primary text-white lg:min-h-[min(52rem,calc(100svh-6.25rem))] lg:bg-[#d9cfc9] lg:text-foreground">
+        <div className="relative min-h-72 flex-1 overflow-hidden lg:absolute lg:inset-0">
+          <Photo name="gousses-hero" priority sizes="100vw" className="absolute inset-0 size-full object-[62%_50%] lg:object-[50%_10%]" />
         </div>
-        <div className="flex flex-col justify-center px-5 pt-7 pb-7 md:flex-1 md:px-14 lg:pl-[max(3.5rem,calc((100vw-80rem)/2+1.25rem))]">
-          <h1 className="title text-[clamp(2.6rem,11.5vw,3.5rem)] lg:text-7xl">La vanille, noire et souple</h1>
-          <p className="mt-3 max-w-md text-lg text-white/80">Des gousses Bourbon de Madagascar, charnues, brillantes, prêtes à fendre.</p>
-          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white hover:bg-white/90 md:self-start"><Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link></Button>
+        <div className="shell relative pt-8 pb-7 lg:flex lg:flex-1 lg:flex-col lg:items-start lg:pt-20">
+          <h1 className="title text-[clamp(3rem,14.5vw,4.25rem)] lg:max-w-[7ch] lg:text-[clamp(5rem,8.5vw,8.5rem)] lg:leading-[0.92]">La vanille, noire et souple</h1>
+          <p className="mt-4 max-w-sm text-lg leading-snug text-white/80 lg:mt-7 lg:text-foreground">Des gousses Bourbon de Madagascar, charnues, brillantes, prêtes à fendre.</p>
+          <Button asChild size="lg" className="mt-6 w-full bg-white text-foreground hover:bg-white/90 lg:mt-8 lg:w-auto lg:bg-primary lg:text-white lg:hover:bg-primary/90"><Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link></Button>
         </div>
       </section>
 
-      <section className="py-14 md:py-24">
-        <div className="shell mb-6 flex items-end justify-between gap-4">
-          <h2 className="title text-4xl md:text-5xl">Côté vanille</h2>
-          <Link href="/boutique?rayon=vanille" className="flex min-h-11 items-center gap-1.5 font-semibold whitespace-nowrap underline-offset-4 hover:underline">Tout voir <ArrowRight className="size-4" /></Link>
+      <section className="py-16 md:py-32">
+        <div className="shell mb-8 flex md:mb-10 items-end justify-between gap-4">
+          <h2 className="title text-[2.75rem] md:text-6xl">Côté vanille</h2>
+          <Link href="/boutique?rayon=vanille" className="flex min-h-11 items-center gap-1.5 font-medium whitespace-nowrap underline-offset-4 hover:underline">Tout voir <ArrowRight className="size-4" /></Link>
         </div>
         <div className="rail shell gap-4 md:grid md:grid-cols-4 md:gap-6">
           {vanilla.slice(0, 4).map((product) => (
@@ -48,28 +48,28 @@ export default async function Home() {
       <section className="grid bg-secondary md:grid-cols-2">
         <div className="overflow-hidden"><Photo name="pollinisation" sizes="(min-width: 768px) 50vw, 100vw" className="drift aspect-[4/5] w-full md:h-full" /></div>
         <div className="flex flex-col justify-center px-5 py-14 md:px-16">
-          <h2 className="title text-4xl md:text-6xl">Une fleur, un jour, un geste</h2>
+          <h2 className="title max-w-[8ch] text-[3.25rem] md:text-7xl">Une fleur, un jour, un geste</h2>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">La fleur de vanille ne vit qu’une journée. À Madagascar, aucun insecte ne la féconde : il faut passer liane par liane et marier la fleur à la main. Neuf mois plus tard, la gousse est mûre. Le plus long reste à faire.</p>
           <Button asChild size="lg" className="mt-8 md:self-start"><Link href="/vanille-de-madagascar">Suivre la gousse pas à pas</Link></Button>
         </div>
       </section>
 
-      <section className="shell py-14 md:py-24">
-        <h2 className="title mb-6 text-4xl md:text-5xl">Et quelques épices, bien choisies</h2>
+      <section className="shell py-16 md:py-32">
+        <h2 className="title mb-8 text-[2.75rem] md:mb-10 md:text-6xl">Et quelques épices, bien choisies</h2>
         <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-5 md:gap-6">
           {spices.map((product) => <ProductCard key={product.id} product={product} sizes="(min-width: 768px) 20vw, 50vw" />)}
         </div>
       </section>
 
-      <section className="border-t py-14 md:py-24">
-        <h2 className="title shell mb-6 text-4xl md:text-5xl">Que faire d’une gousse ?</h2>
+      <section className="border-t py-16 md:py-32">
+        <h2 className="title shell mb-8 text-[2.75rem] md:mb-10 md:text-6xl">Que faire d’une gousse ?</h2>
         <div className="rail shell gap-4 md:grid md:grid-cols-3 md:gap-8">
           {uses.map((use) => (
             <div key={use.title} className="w-[80vw] max-w-96 md:w-auto md:max-w-none">
               <Photo name={use.photo} sizes="(min-width: 768px) 33vw, 80vw" className="aspect-[4/3] w-full rounded-lg" />
-              <h3 className="title mt-4 text-2xl">{use.title}</h3>
+              <h3 className="title mt-5 text-3xl">{use.title}</h3>
               <p className="mt-1.5 leading-relaxed text-muted-foreground">{use.text}</p>
-              <p className="mt-2 font-semibold">{use.format}</p>
+              <p className="mt-2 font-medium">{use.format}</p>
             </div>
           ))}
         </div>

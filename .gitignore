@@ -51,7 +51,3 @@ next-env.d.ts
 /photos/originals/
 /test-results/
 /playwright-report/
-
-# Fabrication de la police
-.venv/
-__pycache__/

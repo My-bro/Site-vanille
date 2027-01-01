@@ -16,12 +16,12 @@ export function ProductCard({ product, sizes, priority }: { product: Product; si
             : <span className="rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold">Épuisé</span>}
         </div>
       </div>
-      <h3 className="mt-3 leading-snug font-semibold">
+      <h3 className="mt-3 leading-snug font-medium">
         <Link href={`/produit/${product.slug}`} className="after:absolute after:inset-0">{product.name}</Link>
       </h3>
       <p className="text-[15px] text-muted-foreground">{variant.label}</p>
       <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-        <span className="font-semibold tabular-nums">{formatPrice(variant.price)}</span>
+        <span className="tabular-nums">{formatPrice(variant.price)}</span>
         <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(variant.price, variant.weight_g)}</span>
       </p>
     </article>

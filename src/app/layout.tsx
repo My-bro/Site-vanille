@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
-import localFont from "next/font/local";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import { brand } from "@/lib/brand";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
 const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
-// Police dessinée pour la boutique d’après la gousse de vanille. Source et fabrication : dossier fonts/.
-const title = localFont({ variable: "--font-title", src: "../fonts/gousse.woff2", weight: "400", adjustFontFallback: "Times New Roman" });
+const title = Newsreader({ variable: "--font-title", subsets: ["latin", "latin-ext"], axes: ["opsz"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
