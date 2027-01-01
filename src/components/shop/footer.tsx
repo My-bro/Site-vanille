@@ -11,7 +11,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="bg-primary text-primary-foreground max-md:pb-24">
-      <div className="shell grid gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
+      <div className="shell grid grid-cols-1 gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
         <div>
           <p className="title mb-3 text-3xl">Prévenus au prochain arrivage</p>
           <p className="mb-5 max-w-sm text-white/75">Un e-mail quand un lot de vanille arrive, quelques idées de cuisine, rien d’autre.</p>

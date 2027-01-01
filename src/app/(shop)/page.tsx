@@ -50,7 +50,7 @@ export default async function Home() {
         <div className="flex flex-col justify-center px-5 py-14 md:px-16">
           <h2 className="title text-4xl md:text-6xl">Une fleur, un jour, un geste</h2>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">La fleur de vanille ne vit qu’une journée. À Madagascar, aucun insecte ne la féconde : il faut passer liane par liane et marier la fleur à la main. Neuf mois plus tard, la gousse est mûre. Le plus long reste à faire.</p>
-          <Button asChild size="lg" className="mt-8 md:self-start"><Link href="/vanille-de-madagascar">Suivre une gousse, de la fleur au tube</Link></Button>
+          <Button asChild size="lg" className="mt-8 md:self-start"><Link href="/vanille-de-madagascar">Suivre la gousse pas à pas</Link></Button>
         </div>
       </section>
 

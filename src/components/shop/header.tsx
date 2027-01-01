@@ -32,7 +32,7 @@ export function Wordmark() {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label={`${brand.name}, accueil`}>
       <Dots text={brand.letter} className="h-6 text-brown" />
-      <span className="title text-xl whitespace-nowrap">{brand.name}</span>
+      <span className="title text-2xl whitespace-nowrap">{brand.name}</span>
     </Link>
   );
 }
