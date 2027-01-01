@@ -52,9 +52,9 @@ def centerline(path):
 
 
 ENDS = {
-    "crochet": ([0, 22, 75, 190], [1.02, 1.08, .74, 1]),  # l'attache de la gousse
-    "pointe": ([0, 30, 150], [.46, .56, 1]),
-    "fine": ([0, 40, 190], [.3, .4, 1]),
+    "crochet": ([0, 24, 100, 260], [1.02, 1.08, .8, 1]),  # l'attache de la gousse
+    "pointe": ([0, 230], [.5, 1]),
+    "fine": ([0, 260], [.42, 1]),
     "plein": ([0, 1], [1, 1]),
 }
 
@@ -73,7 +73,7 @@ def pod(path, start="plein", end="plein", w=1.0):
     d /= np.hypot(*d.T)[:, None]
     width = w * (H + (V - H) * np.abs(d[:, 1]) ** 1.3)
     length = u[-1]
-    scale = min(1, length / 300)  # un trait court s'effile plus vite
+    scale = min(1, length / 420)  # un trait court s'effile plus vite
     for name, dist in ((start, u), (end, length - u)):
         xs, ys = ENDS[name]
         width = width * ease(dist, [x * scale for x in xs], ys)
@@ -134,7 +134,7 @@ def arch(l, r, foot=20):
     return pod(f"M{l} 300 C{l+20} 410 {m-62} 474 {m} 474 C{r-32} 474 {r} 420 {r} 330 L{r} {foot+70} C{r} {foot+35} {r+4} {foot+15} {r+14} {foot}", "fine", "pointe")
 
 
-g("a", pod("M84 372 C96 440 152 476 226 476 C316 476 362 424 362 330 L362 128 C362 60 388 26 442 34", "crochet", "fine"),
+g("a", pod("M84 372 C96 440 152 476 226 476 C316 476 362 424 362 330 L362 132 C362 78 384 40 434 38", "crochet", "fine"),
   pod("M362 290 C262 282 78 268 78 138 C78 66 124 24 190 24 C276 24 344 76 362 170", "fine", "fine"))
 g("b", stem(120, ASC, "plein", 60), right_bowl(120, 458))
 g("c", pod("M398 372 C378 444 322 476 250 476 C118 476 48 380 48 248 C48 112 124 24 250 24 C330 24 384 62 414 126", "crochet", "fine"))
@@ -150,7 +150,7 @@ g("h", stem(120, ASC), arch(120, 400))
 g("j", pod("M28 408 C36 462 68 474 88 470 C114 464 120 410 120 340 L120 -40 C120 -142 74 -204 -6 -204 C-44 -204 -72 -190 -92 -160", "crochet", "fine"), dot(112, 634))
 g("k", stem(120, ASC), pod("M392 436 C378 486 330 482 296 438 C250 376 196 300 116 226", "crochet", "fine", .9),
   pod("M204 296 C296 282 318 40 452 30", "fine", "fine"))
-g("l", pod("M28 668 C36 722 68 734 88 730 C114 724 120 670 120 600 L120 130 C120 60 148 24 210 38", "crochet", "fine"))
+g("l", pod("M28 668 C36 722 68 734 88 730 C114 724 120 670 120 600 L120 130 C120 70 146 32 204 38", "crochet", "fine"))
 g("m", stem(120, XH), arch(120, 380), arch(380, 640))
 g("n", stem(120, XH), arch(120, 400))
 g("o", oval(256, 250, 208, 226))
@@ -161,7 +161,7 @@ g("s", pod("M364 384 C346 446 296 476 226 476 C134 476 78 430 78 364 C78 222 378
 g("t", pod("M150 648 C146 600 146 560 146 520 L146 140 C146 62 184 24 242 24 C288 24 320 46 338 88", "fine", "fine"),
   pod("M34 452 C110 470 196 448 314 478", "fine", "fine", .92))
 g("u", pod("M28 408 C36 462 68 474 88 470 C114 464 120 410 120 340 L120 170 C120 72 166 24 236 24 C316 24 384 90 400 200", "crochet", "fine"),
-  pod("M392 486 C398 450 400 420 400 380 L400 128 C400 60 426 26 480 36", "pointe", "fine"))
+  pod("M392 486 C398 450 400 420 400 380 L400 128 C400 78 420 40 470 38", "pointe", "fine"))
 g("v", pod("M14 402 C20 458 52 478 80 466 C132 440 160 200 238 30", "crochet", "pointe"), pod("M238 30 C336 150 400 300 396 420 C394 456 376 480 346 474", "pointe", "crochet", .86))
 g("w", pod("M14 402 C20 458 52 478 80 466 C132 440 148 200 214 30", "crochet", "pointe"), pod("M214 30 C290 160 336 300 350 470", "pointe", "fine", .86),
   pod("M350 470 C372 300 410 150 466 30", "fine", "pointe"), pod("M466 30 C564 150 626 300 622 420 C620 456 602 480 572 474", "pointe", "crochet", .86))
@@ -196,7 +196,7 @@ g("E", flatstem(130), pod("M24 588 C32 646 62 668 100 662 C190 648 320 652 400 6
   pod("M130 356 C220 366 310 340 392 364", "plein", "fine", .92), pod("M128 32 C240 30 330 20 396 30 C444 38 468 74 478 126", "plein", "fine"))
 g("F", flatstem(130, "pointe"), pod("M24 588 C32 646 62 668 100 662 C190 648 320 652 400 660 C436 664 452 640 458 596", "crochet", "fine"), pod("M130 346 C220 356 310 330 388 354", "plein", "fine", .92))
 g("G", pod("M548 528 C516 620 444 666 348 666 C156 666 48 530 48 344 C48 154 160 24 340 24 C460 24 546 90 552 200", "crochet", "fine"),
-  pod("M350 306 C430 318 490 306 528 312 C556 314 552 270 552 220 L552 90 C552 55 556 35 564 20", "fine", "pointe"))
+  pod("M350 306 C430 318 490 306 528 312 C556 314 552 270 552 220 L552 90 C552 55 554 35 558 20", "fine", "pointe"))
 g("H", capstem(130), pod("M558 668 C564 630 566 600 566 560 L566 90 C566 55 570 35 578 20", "pointe", "pointe", 1.04), pod("M130 340 C270 366 420 318 566 352", "plein", "plein", .92))
 g("I", capstem(130))
 g("J", pod("M134 590 C142 648 174 666 198 660 C224 652 230 600 230 530 L230 180 C230 76 178 24 100 24 C52 24 20 48 6 96", "crochet", "crochet", 1.04))
@@ -211,7 +211,7 @@ g("P", flatstem(130, "pointe"), pod("M24 588 C32 646 62 668 100 662 C160 654 210
 g("Q", G["O"], pod("M330 166 C420 150 490 -60 650 -52", "crochet", "fine", .92))
 g("R", flatstem(130, "pointe"), pod("M24 588 C32 646 62 668 100 662 C160 654 210 660 266 660 C376 662 436 602 436 506 C436 398 350 338 130 330", "crochet", "fine"), pod("M258 342 C372 320 410 48 568 30", "fine", "fine", 1.04))
 g("S", pod("M448 548 C424 626 360 666 270 666 C150 666 78 598 78 506 C78 300 466 420 466 190 C466 88 386 24 264 24 C142 24 68 78 42 176", "crochet", "crochet", 1.04))
-g("T", pod("M36 572 C52 672 110 660 190 656 C310 650 420 650 500 662 C546 668 566 640 574 590", "crochet", "fine"), pod("M302 654 L302 90 C302 55 306 35 314 20", "plein", "pointe", 1.04))
+g("T", pod("M36 572 C52 672 110 660 190 656 C310 650 420 650 500 662 C546 668 566 640 574 590", "crochet", "fine"), pod("M302 630 L302 90 C302 55 306 35 314 20", "plein", "pointe", 1.04))
 g("U", pod("M34 590 C42 648 74 666 98 660 C124 652 130 600 130 530 L130 246 C130 100 208 24 334 24 C468 24 546 104 546 250 L546 560 C546 600 544 630 538 668", "crochet", "pointe", 1.0))
 g("V", pod("M14 584 C22 652 64 678 98 656 C170 610 200 260 300 30", "crochet", "pointe", 1.04), pod("M300 30 C400 200 500 460 548 668", "pointe", "pointe", .76))
 g("W", pod("M14 584 C22 652 64 678 98 656 C160 610 176 260 262 30", "crochet", "pointe", 1.04), pod("M262 30 C340 200 400 420 432 650", "pointe", "fine", .76),
@@ -312,7 +312,7 @@ COMBINING = {"acute": "\u0301", "grave": "\u0300", "circumflex": "\u0302", "dier
 
 # --- Contours : des courbes de Bézier propres à partir des formes -----------
 
-def fit(pts, t0, t1, err=.9):
+def fit(pts, t0, t1, err=.7):
     """Ajuste des cubiques sur des points (Schneider)."""
     n, chord = len(pts), np.hypot(*(pts[-1] - pts[0]))
     if n < 3:
@@ -340,7 +340,8 @@ def fit(pts, t0, t1, err=.9):
         u = np.clip(u - np.sum((q - pts) * d1, 1) / np.maximum(np.sum(d1 * d1, 1), 1e-6), 0, 1)
         u = np.maximum.accumulate(u)
     k = int(np.clip(e.argmax(), 1, n - 2))
-    t = pts[min(k + 2, n - 1)] - pts[max(k - 2, 0)]
+    near = min(3, k, n - 1 - k)
+    t = pts[k + near] - pts[k - near]
     t /= np.hypot(*t) or 1
     return fit(pts[:k + 1], t0, -t, err) + fit(pts[k:], t, t1, err)
 
@@ -349,12 +350,12 @@ def ring_curves(ring):
     c = np.array(ring.coords)[:-1]
     c = np.r_[c, c[:1]]
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
-    n = max(24, int(s[-1] / 3))
+    n = max(40, int(s[-1] / 2.5))
     u = np.linspace(0, s[-1], n, endpoint=False)
     p = np.c_[np.interp(u, s, c[:, 0]), np.interp(u, s, c[:, 1])]
-    for _ in range(3):
+    for _ in range(14):
         p = (np.roll(p, 1, 0) + 2 * p + np.roll(p, -1, 0)) / 4
-    t = np.roll(p, -2, 0) - np.roll(p, 2, 0)
+    t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
     t /= np.hypot(*t.T)[:, None]
     cuts = []
     for axis in (0, 1):  # un point à chaque extrême
