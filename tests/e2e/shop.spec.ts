@@ -335,64 +335,28 @@ test.describe("Service client", () => {
 });
 
 test.describe("Accueil", () => {
-  test("l’essence coule au défilement, puis la page reprend", async ({ page }) => {
-    await page.goto("/");
-    const canvas = page.locator("canvas");
-    await expect(canvas).toHaveCSS("opacity", "1");
-    const buy = page.getByRole("link", { name: /Choisir mes gousses, dès/ });
-    await expect(buy).toBeInViewport({ ratio: 1 });
-    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
-    await page.waitForTimeout(3000);
-    const before = await seen();
-    await page.evaluate(() => scrollTo(0, innerHeight * 2.2));
-    await expect(page.getByText("Tout le parfum est là")).toBeVisible();
-    await expect(buy).toBeHidden();
-    expect(await seen()).not.toBe(before);
-    await page.getByRole("heading", { name: "On la marie à la main" }).scrollIntoViewIfNeeded();
-    await expect(canvas).not.toBeInViewport();
-  });
-
-  test("sans animation demandée, tout tient sur un écran", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
-    const height = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight / innerHeight);
-    expect(height).toBeLessThan(1);
-  });
-});
-
-test.describe("Accueil sur ordinateur", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
-
-  test("la goutte perle seule, puis descend à chaque cran de molette", async ({ page }) => {
+  test("la goutte tombe seule, sans retenir le défilement", async ({ page }) => {
     const missing: string[] = [];
     page.on("response", (response) => { if (response.url().includes("/essence/") && !response.ok()) missing.push(response.url()); });
     await page.goto("/");
-    const canvas = page.locator("canvas");
-    await expect(canvas).toHaveCSS("opacity", "1");
-    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
-    /** L’image une fois immobile : deux relevés identiques de suite. */
-    const settled = async () => {
-      let last = "";
-      await expect.poll(async () => { const now = await seen(), same = now === last; last = now; return same; }, { intervals: [400] }).toBe(true);
-      return last;
-    };
-
-    // Sans toucher à rien, l’essence commence à couler.
-    const arrival = await seen();
-    await expect.poll(seen).not.toBe(arrival);
-    await page.waitForTimeout(3000);
-
-    // Puis chaque cran la fait avancer, sans palier, jusqu’à la fin de la section.
-    const pictures = [await settled()];
-    const travel = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight - node.firstElementChild!.clientHeight);
-    await page.mouse.move(720, 450);
-    for (let notch = 0; notch < 8; notch++) {
-      await page.mouse.wheel(0, travel / 8);
-      pictures.push(await settled());
-    }
-    expect(new Set(pictures).size).toBe(pictures.length);
+    await expect(page.getByRole("link", { name: /Choisir mes gousses, dès/ })).toBeInViewport({ ratio: 1 });
+    const film = page.locator("video").first();
+    await expect(page.locator("[data-film]").first()).toHaveAttribute("data-film", "joue", { timeout: 15_000 });
+    const time = () => film.evaluate((node: HTMLVideoElement) => node.currentTime);
+    const before = await time();
+    await expect.poll(time).not.toBe(before);
+    await page.getByRole("button", { name: "Mettre le film en pause" }).click();
+    await expect.poll(() => film.evaluate((node: HTMLVideoElement) => node.paused)).toBe(true);
+    const height = await page.locator("[data-film]").first().evaluate((node) => node.clientHeight / innerHeight);
+    expect(height).toBeLessThanOrEqual(1);
     expect(missing).toEqual([]);
+  });
+
+  test("sans animation demandée, la première image suffit", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("img", { name: /goutte d’essence/ })).toBeInViewport();
+    await expect(page.locator("video")).toHaveCount(0);
   });
 });
 

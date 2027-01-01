@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Photo } from "@/components/photo";
+import { Film } from "@/components/shop/film";
 import { Lives } from "@/components/shop/lives";
 import { Origin, Step } from "@/components/shop/origin";
-import { Pour } from "@/components/shop/pour";
 import { QuickAdd } from "@/components/shop/quick-add";
 import { Stage } from "@/components/shop/stage";
 import { Button } from "@/components/ui/button";
@@ -54,9 +54,6 @@ function cartItem(product: Product) {
 const widthOf = (name = "") => (name.startsWith("media:") ? Number(name.split(":")[2]?.split("x")[0]) || 0 : (sizes as Record<string, { width: number }>)[name]?.width ?? 0);
 const scene = ({ photos: [first, second] }: Product) => (widthOf(second) > widthOf(first) ? second : first) ?? "";
 
-/** Une phrase à la fois pendant que l’essence coule. */
-const line = "title max-w-[11ch] text-[clamp(2.75rem,13vw,4rem)] md:max-w-[8ch] md:text-[clamp(4rem,7vw,7.5rem)]";
-
 export default async function Home() {
   const [products, methods] = await Promise.all([getProducts(), getShippingMethods()]);
   const vanilla = products.filter((product) => product.category === "vanille");
@@ -67,25 +64,18 @@ export default async function Home() {
 
   return (
     <>
-      <Pour
-        beats={[
-          {
-            from: 0,
-            to: 0.17,
-            content: (
-              <>
-                <h1 className="title text-[clamp(3rem,14.5vw,4.25rem)] md:max-w-[8ch] md:text-[clamp(4.5rem,8.5vw,9rem)] md:leading-[0.92]">La vanille, dès qu’on la fend</h1>
-                <p className="mt-4 max-w-sm text-lg leading-snug text-white/85 md:mt-7">Des gousses Bourbon de Madagascar, noires et souples, à fendre en cuisine.</p>
-                <Button asChild size="lg" className="mt-6 w-full bg-white text-ink hover:bg-white/90 md:mt-8 md:w-auto">
-                  <Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link>
-                </Button>
-              </>
-            ),
-          },
-          { from: 0.2, to: 0.38, content: <p className={line}>Plus d’un an dans une goutte</p> },
-          { from: 0.46, to: 1, content: <p className={line}>Tout le parfum est là</p> },
-        ]}
-      />
+      {/* Tout tient sur un écran, rien ne se fige : la goutte tombe seule, au ralenti, et la page défile quand on veut. */}
+      <section className="relative isolate flex min-h-[calc(100svh-4rem-var(--tab-bar))] flex-col justify-end overflow-hidden bg-[#140b06] text-white md:min-h-[calc(100svh-4rem)] md:justify-center">
+        <Film folder="essence" version={3} priority alt="Une goutte d’essence ambrée perle au bout d’une gousse de vanille" className="absolute inset-0 -z-20" imageClassName="object-[50%_0%] landscape:object-[68%_60%]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-linear-to-t from-[#140b06] via-[#140b06]/70 to-transparent md:landscape:inset-y-0 md:landscape:h-auto md:landscape:w-3/5 md:landscape:bg-linear-to-r md:landscape:via-[#140b06]/35" />
+        <div className="shell pt-[46svh] pb-8 md:py-16">
+          <h1 className="title text-[clamp(2.9rem,13.5vw,4.25rem)] md:max-w-[9ch] md:text-[clamp(4.25rem,7.6vw,8.5rem)] md:leading-[0.94]">Tout le parfum, goutte à goutte</h1>
+          <p className="mt-4 max-w-sm text-lg leading-snug text-white/85 md:mt-7">Une gousse met plus d’un an à le concentrer. Les nôtres viennent de Madagascar.</p>
+          <Button asChild size="lg" className="mt-6 w-full bg-white text-ink hover:bg-white/90 md:mt-8 md:w-auto">
+            <Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link>
+          </Button>
+        </div>
+      </section>
 
       <Origin />
 
