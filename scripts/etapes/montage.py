@@ -13,7 +13,7 @@ import numpy as np
 
 shape, plans, drying, out = sys.argv[1:5]
 bloom = sys.argv[5] if len(sys.argv) > 5 else None
-W, H = (1920, 1080) if shape == "paysage" else (1080, 1350)
+W, H = (1920, 1080) if shape == "paysage" else (900, 1600)  # 9/16 : un téléphone montre presque toute l'image
 FPS = 30
 CLIP, FADE = round(8.4 * FPS), round(0.9 * FPS)
 STEP = CLIP - FADE
@@ -22,6 +22,8 @@ os.makedirs(out, exist_ok=True)
 
 def cover(image):
     h, w = image.shape[:2]
+    if (w, h) == (W, H):
+        return image
     s = max(W / w, H / h)
     image = cv2.resize(image, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LANCZOS4)
     y, x = (image.shape[0] - H) // 2, (image.shape[1] - W) // 2
@@ -40,7 +42,7 @@ class Video:
             self.at += 1
             if ok:
                 self.last = image
-        return self.last.astype(np.float32) / 255
+        return cover(self.last).astype(np.float32) / 255
 
 
 class Images:
