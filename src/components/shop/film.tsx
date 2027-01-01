@@ -17,7 +17,7 @@ function budget(): "aucun" | "petit" | "grand" {
 /** La puce décode-t-elle l'AV1 sans effort ? Sinon, H.264, que tout le monde lit. */
 async function smoothAv1(width: number, height: number, framerate: number) {
   try {
-    const info = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: 'video/mp4; codecs="av01.0.09M.08"', width, height, bitrate: 3_000_000, framerate } });
+    const info = await navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: 'video/mp4; codecs="av01.0.09M.10"', width, height, bitrate: 3_000_000, framerate } });
     return info.supported && info.smooth && info.powerEfficient;
   } catch {
     return false;

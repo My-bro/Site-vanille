@@ -65,13 +65,14 @@ export default async function Home() {
 
   return (
     <>
+      {/* Écran court (moins de 690 px) : la phrase s’efface pour laisser la goutte tomber au-dessus du titre. */}
       {/* Tout tient sur un écran, rien ne se fige : la goutte tombe seule, au ralenti, et la page défile quand on veut. */}
-      <section className="relative isolate flex min-h-[max(31rem,calc(var(--screen)-6.3rem))] flex-col justify-end overflow-hidden bg-[#1e120b] text-white md:min-h-[calc(100svh-4rem)] md:justify-center">
+      <section className="relative isolate flex min-h-[max(31rem,calc(var(--screen)-6.3rem))] flex-col justify-end overflow-hidden bg-[#1e120b] text-white max-md:[@media(max-height:690px)]:min-h-[max(22rem,calc(var(--screen)-6.3rem))] md:min-h-[calc(100svh-4rem)] md:justify-center">
         <Film folder="essence" version={4} priority alt="Une goutte d’essence ambrée perle au bout d’une gousse de vanille" className="absolute inset-0 -z-20" imageClassName="object-[50%_0%] landscape:object-[68%_60%]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-linear-to-t from-[#1e120b] via-[#1e120b]/70 to-transparent md:landscape:inset-y-0 md:landscape:h-auto md:landscape:w-3/5 md:landscape:bg-linear-to-r md:landscape:via-[#1e120b]/35" />
-        <div className="shell pt-52 pb-5 md:py-16">
+        <div className="shell pt-52 pb-5 max-md:[@media(max-height:690px)]:pt-32 md:py-16">
           <h1 className="title text-[clamp(2.4rem,11.5vw,4rem)] leading-[0.98] md:max-w-[9ch] md:text-[clamp(4.25rem,7.6vw,8.5rem)] md:leading-[0.94]">Tout le parfum, goutte à goutte</h1>
-          <p className="mt-3 max-w-sm leading-snug text-white/85 md:mt-7 md:text-lg">Une gousse met plus d’un an à le concentrer. Les nôtres viennent de Madagascar.</p>
+          <p className="mt-3 max-w-sm max-md:[@media(max-height:690px)]:hidden leading-snug text-white/85 md:mt-7 md:text-lg">Une gousse met plus d’un an à le concentrer. Les nôtres viennent de Madagascar.</p>
           <Button asChild size="lg" className="mt-5 w-full bg-white text-ink hover:bg-white/90 md:mt-8 md:w-auto">
             <Link href="/boutique?rayon=vanille">Choisir mes gousses{vanilla[0] && `, dès ${formatPrice(fromPrice(vanilla[0]))}`}</Link>
           </Button>
