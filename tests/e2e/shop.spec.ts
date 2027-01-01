@@ -489,6 +489,12 @@ test.describe("Page Madagascar", () => {
     await expect(photo).toHaveCSS("opacity", "1");
   });
 
+  test("les photos restent visibles si le script des fondus échoue", async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(window, "visualViewport", { get() { throw new Error("absent"); } }); });
+    await page.goto("/vanille-de-madagascar");
+    await expect(page.getByRole("img", { name: /forêt/i }).first()).toHaveCSS("opacity", "1");
+  });
+
   test("montre les étapes une à une et recadre la bonne gousse", async ({ page }) => {
     await page.goto("/vanille-de-madagascar");
     await expect(page.getByRole("heading", { name: "Plus d’un an pour une gousse" })).toBeVisible();
