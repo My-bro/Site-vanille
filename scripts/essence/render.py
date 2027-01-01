@@ -309,6 +309,14 @@ camera.rotation_euler = (Vector((0, 0, look)) - camera.location).to_track_quat("
 cam.shift_x, cam.shift_y = (0.14, -0.18) if phone else (-0.13, 0.083)
 cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, dist * np.cos(0), 0.55
 
+# La gouttelette lancée vers le haut par la rupture du filet rejoint l'essence de la pointe dès qu'elle la touche :
+# le calcul, lui, la laisse traverser la gousse.
+def tiny(shape):
+    return shape[:, 0].max() < 0.2
+
+
+absorbed = next(i for i, (drops, _) in enumerate(FORMS) if any(tiny(d) and d[:, 1].max() > drops[0][:, 1].min() for d in drops[1:]))
+
 os.makedirs(out, exist_ok=True)
 for index in range(first, last + 1, stride):
     path = f"{out}/{index:03d}.png"
@@ -318,6 +326,7 @@ for index in range(first, last + 1, stride):
         mesh = obj.data
         bpy.data.objects.remove(obj); bpy.data.meshes.remove(mesh)
     drops, pools = FORMS[index]
+    drops = [d for k, d in enumerate(drops) if k == 0 or index < absorbed or not tiny(d)]
     for k, shape in enumerate(drops):
         add(f"essence{k}", revolve("goutte", coat(shape), 200, lean, edge) if k == 0 else revolve("goutte", shape, 200), liquid)
     for k, line in enumerate(pools):
