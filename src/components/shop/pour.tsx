@@ -1,0 +1,191 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** Séquence calculée par scripts/essence : un dossier par orientation, deux définitions chacun. `focus` : partie gardée au recadrage. */
+const FRAMES = 80;
+/** Images jouées seules à l'arrivée : l'essence descend dans la fente et commence à perler. */
+const INTRO = 17;
+const INTRO_MS = 2200;
+/** Images décodées gardées autour de l'image affichée. Au-delà, la mémoire d'un téléphone souffre. */
+const WINDOW = 7;
+const SETS = {
+  telephone: { width: 1080, height: 1920, sizes: [720, 1080], focus: [0.5, 1] },
+  ecran: { width: 2560, height: 1440, sizes: [1440, 2560], focus: [0.64, 0.5] },
+} as const;
+/** Séquence pour grand écran encore en calcul : en attendant, une image fixe et aucun défilement retenu. */
+const WIDE_READY = false;
+const WIDE = "(min-aspect-ratio: 1/1)";
+
+const url = (set: keyof typeof SETS, size: number, frame: number) => `/essence/${set}-${size}/${String(frame).padStart(2, "0")}.webp`;
+
+/** Charge d'abord une image sur 8, puis comble : le geste répond tout de suite, même sur un réseau lent. */
+function loadingOrder() {
+  const order: number[] = [];
+  for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += step) if (!order.includes(i)) order.push(i);
+  return order;
+}
+
+type Beat = { from: number; to: number; className?: string; content: ReactNode };
+
+/**
+ * L'essence coule au rythme du doigt : chaque cran de défilement fait avancer l'image, sans temps mort.
+ * `beats` : textes affichés entre deux moments de la descente, de 0 (en haut) à 1 (nappe formée).
+ */
+export function Pour({ beats }: { beats: Beat[] }) {
+  const track = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const texts = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const section = track.current, surface = canvas.current;
+    const context = surface?.getContext("2d", { alpha: false });
+    if (!section || !surface || !context) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    if (still.matches || (!WIDE_READY && matchMedia(WIDE).matches)) return;
+
+    const blobs = new Map<number, Blob>();
+    const bitmaps = new Map<number, ImageBitmap | null>();
+    const order = loadingOrder();
+    let set: keyof typeof SETS = "ecran", size = 0, generation = 0;
+    let abort = new AbortController();
+    let started = 0, position = 0, drawn = -1, raf = 0, visible = true, ended = false;
+
+    const target = () => {
+      const travel = section.offsetHeight - surface.offsetHeight;
+      const top = section.getBoundingClientRect().top - parseFloat(getComputedStyle(surface.parentElement!).top || "0");
+      return Math.min(1, Math.max(0, -top / travel));
+    };
+
+    const decode = (frame: number) => {
+      const blob = blobs.get(frame);
+      if (!blob || bitmaps.has(frame)) return;
+      const mine = generation;
+      bitmaps.set(frame, null);
+      createImageBitmap(blob).then((bitmap) => {
+        if (mine !== generation || ended) return bitmap.close();
+        bitmaps.set(frame, bitmap);
+        wake();
+      }, () => bitmaps.delete(frame));
+    };
+
+    const load = async () => {
+      const signal = abort.signal, queue = [...order];
+      const worker = async () => {
+        for (let frame = queue.shift(); frame !== undefined; frame = queue.shift()) {
+          try {
+            const response = await fetch(url(set, size, frame), { signal, priority: frame < INTRO ? "high" : "low" } as RequestInit);
+            if (response.ok) blobs.set(frame, await response.blob());
+          } catch {
+            if (signal.aborted) return;
+          }
+          wake();
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, worker));
+    };
+
+    const fit = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 3);
+      const width = Math.round(surface.offsetWidth * ratio), height = Math.round(surface.offsetHeight * ratio);
+      if (surface.width !== width || surface.height !== height) { surface.width = width; surface.height = height; drawn = -1; }
+      const nextSet = WIDE_READY && matchMedia(WIDE).matches ? "ecran" : "telephone";
+      const source = SETS[nextSet];
+      const needed = source.width * Math.max(width / source.width, height / source.height);
+      const nextSize = needed > source.sizes[0] * 1.15 ? source.sizes[1] : source.sizes[0];
+      if (nextSet !== set || nextSize > size) {
+        abort.abort(); abort = new AbortController(); generation++;
+        bitmaps.forEach((bitmap) => bitmap?.close()); bitmaps.clear(); blobs.clear();
+        set = nextSet; size = nextSize; drawn = -1;
+        load();
+      }
+      wake();
+    };
+
+    const draw = (frame: number) => {
+      const bitmap = bitmaps.get(frame);
+      if (!bitmap) return false;
+      const scale = Math.max(surface.width / bitmap.width, surface.height / bitmap.height);
+      const width = bitmap.width * scale, height = bitmap.height * scale;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(bitmap, (surface.width - width) * SETS[set].focus[0], (surface.height - height) * SETS[set].focus[1], width, height);
+      surface.style.opacity = "1";
+      return true;
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      const goal = target();
+      // Un cran de molette saute de 100 px : on glisse vers sa cible au lieu de sauter avec lui.
+      position += (goal - position) * 0.22;
+      if (Math.abs(goal - position) < 0.0008) position = goal;
+      if (!started && blobs.has(0)) started = now;
+      const intro = started ? Math.min(1, (now - started) / INTRO_MS) * INTRO : 0;
+      const frame = Math.round(intro + position * (FRAMES - 1 - intro));
+
+      // L'image voulue, sinon la plus proche déjà prête.
+      let best = -1;
+      bitmaps.forEach((bitmap, index) => { if (bitmap && (best < 0 || Math.abs(index - frame) < Math.abs(best - frame))) best = index; });
+      if (best >= 0 && best !== drawn && draw(best)) drawn = best;
+
+      for (const index of [...bitmaps.keys()]) if (Math.abs(index - frame) > WINDOW + 2 && index !== drawn) { bitmaps.get(index)?.close(); bitmaps.delete(index); }
+      for (let offset = 0; offset <= WINDOW; offset++) { decode(frame + offset); decode(frame - offset); }
+      if (!blobs.has(frame)) {
+        let near = -1;
+        blobs.forEach((_, index) => { if (near < 0 || Math.abs(index - frame) < Math.abs(near - frame)) near = index; });
+        if (near >= 0 && Math.abs(near - frame) < Math.abs(best - frame || Infinity)) decode(near);
+      }
+
+      beats.forEach(({ from, to }, index) => {
+        const node = texts.current[index];
+        if (!node) return;
+        const fade = 0.05;
+        const enter = from <= 0 ? 1 : Math.min(1, Math.max(0, (position - from) / fade));
+        const leave = to >= 1 ? 1 : Math.min(1, Math.max(0, (to - position) / fade));
+        const opacity = Math.min(enter, leave);
+        node.style.opacity = String(opacity);
+        node.style.transform = `translate3d(0, ${(1 - enter) * 24 - (1 - leave) * 24}px, 0)`;
+        node.style.visibility = opacity > 0 ? "visible" : "hidden";
+      });
+      if (visible && (position !== goal || (started && intro < INTRO))) wake();
+    };
+    const wake = () => { if (!raf && !ended) raf = requestAnimationFrame(tick); };
+
+    const resize = new ResizeObserver(fit);
+    const sight = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
+    resize.observe(surface);
+    sight.observe(section);
+    addEventListener("scroll", wake, { passive: true });
+    return () => {
+      ended = true;
+      abort.abort();
+      cancelAnimationFrame(raf);
+      resize.disconnect();
+      sight.disconnect();
+      removeEventListener("scroll", wake);
+      bitmaps.forEach((bitmap) => bitmap?.close());
+    };
+  }, [beats]);
+
+  return (
+    <section ref={track} aria-label="L’essence de vanille" className={cn("relative h-[330svh] bg-[#1e120b] text-white motion-reduce:h-auto", !WIDE_READY && "[@media(min-aspect-ratio:1/1)]:h-auto")}>
+      <div className="sticky top-16 h-[calc(100svh-8rem-env(safe-area-inset-bottom))] min-h-96 overflow-hidden md:h-[calc(100svh-4rem)]">
+        <picture className="contents [&>source]:hidden">
+          <source media={`(prefers-reduced-motion: reduce) and ${WIDE}`} srcSet={url("ecran", 2560, 24)} />
+          <source media="(prefers-reduced-motion: reduce)" srcSet={url("telephone", 1080, 24)} />
+          <source media={WIDE} srcSet={`${url("ecran", 1440, WIDE_READY ? 0 : 24)} 1440w, ${url("ecran", 2560, WIDE_READY ? 0 : 24)} 2560w`} sizes="100vw" />
+          <img src={url("telephone", 720, 0)} srcSet={`${url("telephone", 720, 0)} 720w, ${url("telephone", 1080, 0)} 1080w`} sizes="100vw" alt="Une gousse de vanille d’où coule un filet d’essence ambrée" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_100%] landscape:object-[64%_50%]" />
+        </picture>
+        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/60 to-transparent md:hidden" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-[#1e120b] to-transparent max-md:hidden" />
+        {beats.map(({ from, className, content }, index) => (
+          <div key={index} className={cn("pointer-events-none absolute inset-0 flex items-end pb-16 md:items-center md:pb-0", from > 0 && "invisible opacity-0 motion-reduce:hidden", from > 0 && !WIDE_READY && "[@media(min-aspect-ratio:1/1)]:hidden", className)} ref={(node) => { texts.current[index] = node; }}>
+            <div className="shell [&_a]:pointer-events-auto">{content}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

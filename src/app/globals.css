@@ -3,7 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 /* Écran assez haut pour figer une étape entière. */
-@custom-variant tall (@media (min-height: 36rem));
 
 :root {
   --background: #ffffff;
@@ -33,10 +32,7 @@
   --ink: #2b1810;
   --pod: #2b1810;
   /* Le fond brunit avec la gousse, d'un chapitre à l'autre. */
-  --stage-1: #f6f1ec;
   --stage-2: #e6d5c5;
-  --stage-3: #2b1810;
-  --stage-3-foreground: #ffffff;
   color-scheme: light;
   --radius: 0.125rem;
   /* Hauteur de la barre du pouce, encoche comprise. */
@@ -68,9 +64,7 @@
   --success: #a3c99c;
   --panel: #1e120b;
   --pod: #b98258;
-  --stage-1: #4a3022;
   --stage-2: #38241a;
-  --stage-3: #1e120b;
   color-scheme: dark;
 }
 
@@ -101,10 +95,7 @@
   --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-pod: var(--pod);
-  --color-stage-1: var(--stage-1);
   --color-stage-2: var(--stage-2);
-  --color-stage-3: var(--stage-3);
-  --color-stage-3-foreground: var(--stage-3-foreground);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -207,10 +198,10 @@
       animation-timeline: view();
       animation-range: cover;
     }
-    .thread {
-      animation: grow-in linear both;
+    .pour-line {
+      animation: pour linear both;
       animation-timeline: view();
-      animation-range: entry 20% cover 45%;
+      animation-range: entry 0% entry 100%;
     }
     .rail-progress {
       animation: grow linear both;
@@ -243,9 +234,9 @@
     transform: scale(1.12) translate3d(0, 3%, 0);
   }
 }
-@keyframes grow-in {
+@keyframes pour {
   from {
-    transform: scaleX(0);
+    transform: scaleY(0);
   }
 }
 @keyframes grow {

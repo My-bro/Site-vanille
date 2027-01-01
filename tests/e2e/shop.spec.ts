@@ -334,6 +334,33 @@ test.describe("Service client", () => {
   });
 });
 
+test.describe("Accueil", () => {
+  test("l’essence coule au défilement, puis la page reprend", async ({ page }) => {
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    await expect(canvas).toHaveCSS("opacity", "1");
+    const buy = page.getByRole("link", { name: /Choisir mes gousses, dès/ });
+    await expect(buy).toBeInViewport({ ratio: 1 });
+    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
+    await page.waitForTimeout(3000);
+    const before = await seen();
+    await page.evaluate(() => scrollTo(0, innerHeight * 2.2));
+    await expect(page.getByText("Et tout son parfum")).toBeVisible();
+    await expect(buy).toBeHidden();
+    expect(await seen()).not.toBe(before);
+    await page.getByRole("heading", { name: "Une fleur, une seule journée" }).scrollIntoViewIfNeeded();
+    await expect(canvas).not.toBeInViewport();
+  });
+
+  test("sans animation demandée, tout tient sur un écran", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
+    const height = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight / innerHeight);
+    expect(height).toBeLessThan(1);
+  });
+});
+
 test.describe("Mode sombre", () => {
   test("suit le téléphone, puis garde le choix du client", async ({ page }) => {
     const html = page.locator("html");
