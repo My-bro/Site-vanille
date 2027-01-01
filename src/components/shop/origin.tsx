@@ -25,13 +25,16 @@ export function Origin() {
       {/* Le filet traverse la couture et tombe sur la première photo. */}
       <div aria-hidden className="pour-line absolute top-0 left-1/2 h-48 w-0.5 origin-top bg-linear-to-b from-transparent to-[#dba87c] md:left-[56%] md:h-80 md:w-1" />
 
-      <div className="shell relative grid md:grid-cols-12 md:items-end">
-        <Photo name="pollinisation" sizes="(min-width: 768px) 50vw, 80vw" className="reveal aspect-[4/5] w-[82%] justify-self-end object-[50%_40%] md:col-span-6 md:col-start-7 md:row-start-1 md:w-full" />
-        <div className="relative mt-6 md:col-span-7 md:col-start-1 md:row-start-1 md:mt-0 md:pb-16">
+      <div className="relative">
+        <Photo name="mains" sizes="(min-width: 768px) 84vw, 100vw" className="reveal ml-auto aspect-[4/5] w-full object-[52%_50%] sm:aspect-[16/10] md:aspect-[2/1] md:w-[84%]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#1e120b] to-transparent" />
+      </div>
+      <div className="shell relative -mt-20 md:-mt-[clamp(6rem,9vw,10rem)] md:grid md:grid-cols-12 md:items-end md:gap-6">
+        <div className="md:col-span-8">
           <Step>Jour 1</Step>
-          <h2 className={`${heading} md:text-[clamp(4rem,7.5vw,7.5rem)]`}>Une fleur, une seule journée</h2>
-          <p className={`${text} md:max-w-sm`}>Aucun insecte ne la féconde à Madagascar. Chaque matin, on passe liane par liane et on marie la fleur à la main.</p>
+          <h2 className={`${heading} md:text-[clamp(4rem,8vw,8.5rem)] md:leading-[0.92]`}>On la marie à la main</h2>
         </div>
+        <p className={`${text} md:col-span-4 md:pb-3`}>Chaque fleur ne s’ouvre qu’un matin, et à Madagascar aucun insecte ne la féconde. On passe donc liane par liane, fleur par fleur.</p>
       </div>
 
       <div className="relative mt-24 flex min-h-[85svh] items-end overflow-hidden md:mt-44 md:min-h-[min(100svh,64rem)]">
@@ -46,13 +49,15 @@ export function Origin() {
         </div>
       </div>
 
-      <div className="shell relative grid py-24 md:grid-cols-12 md:items-center md:py-44">
-        <Photo name="recolte" sizes="(min-width: 768px) 42vw, 82vw" className="reveal aspect-[4/5] w-[82%] md:col-span-5 md:w-full" />
-        <div className="relative mt-6 md:col-span-6 md:col-start-7 md:mt-0">
+      <div className="relative pt-24 pb-20 md:pt-44 md:pb-36">
+        <div className="shell md:flex md:flex-col md:items-end md:text-right">
           <Step>Mois 12</Step>
-          <h2 className={heading}>Le soleil la brunit</h2>
-          <p className={text}>Un bain chaud, des nuits sous les couvertures, des matins au soleil. Elle perd son eau, prend sa couleur et s’assouplit.</p>
-          <Link href="/vanille-de-madagascar" className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-4">Voir toute la préparation <ArrowRight className="size-4" /></Link>
+          <h2 className={`${heading} md:text-[clamp(4rem,8vw,8.5rem)] md:leading-[0.92]`}>Brune, elle sent enfin</h2>
+        </div>
+        <Photo name="recolte" sizes="(min-width: 768px) 84vw, 90vw" className="reveal mt-8 aspect-[4/3] w-[90%] md:mt-14 md:aspect-[5/2] md:w-[84%]" />
+        <div className="shell mt-6 md:mt-8 md:flex md:items-start md:justify-end md:gap-12">
+          <p className="max-w-md text-lg leading-relaxed text-white/80">Un bain chaud, des nuits sous les couvertures, des matins au soleil. Elle perd son eau, prend sa couleur et s’assouplit.</p>
+          <Link href="/vanille-de-madagascar" className="inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap underline underline-offset-4 max-md:mt-3">Voir toute la préparation <ArrowRight className="size-4" /></Link>
         </div>
       </div>
     </section>
