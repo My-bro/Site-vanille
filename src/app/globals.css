@@ -36,6 +36,8 @@
   --radius: 0.125rem;
   /* Hauteur de la barre du pouce, encoche comprise. */
   --tab-bar: calc(3.75rem + env(safe-area-inset-bottom));
+  /* Un écran entier de page visible : c'est la hauteur des scènes illustrées. */
+  --screen: calc(100dvh - var(--tab-bar));
 }
 
 /* Mode sombre : du marron, du cacao au café, jamais de gris ni de noir pur. */
@@ -101,6 +103,12 @@
   --radius-xl: calc(var(--radius) * 2);
 }
 
+@media (width >= 48rem) {
+  :root {
+    --screen: 100svh;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -129,10 +137,6 @@
   }
   html[data-fonts="in"] .title {
     animation: appear 500ms ease-out;
-  }
-  /* iOS 26 laisse parfois les barres fixes décalées après un défilement rapide : src/lib/smooth.ts mesure l'écart. */
-  .ios-anchor {
-    translate: 0 var(--anchor, 0);
   }
   h1,
   h2,
@@ -214,11 +218,6 @@
       animation-timeline: view();
       animation-range: cover;
     }
-    .pour-line {
-      animation: pour linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
     .rail-progress {
       animation: grow linear both;
       animation-timeline: --rail;
@@ -234,6 +233,18 @@
 }
 .rail-scope {
   timeline-scope: --rail;
+}
+
+/* L'en-tête sort en glissant quand on descend ; ce qui est collé dessous suit du même pas. */
+.shop-header,
+.under-header {
+  transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-header="range"] .shop-header:not(:focus-within) {
+  translate: 0 -101%;
+}
+html[data-header="range"] .under-header {
+  translate: 0 -4rem;
 }
 
 /* Changement de page : le contenu monte en fondu au lieu de remplacer le précédent d'un coup. */
@@ -257,11 +268,6 @@
   }
   to {
     transform: scale(1.12) translate3d(0, 3%, 0);
-  }
-}
-@keyframes pour {
-  from {
-    transform: scaleY(0);
   }
 }
 @keyframes grow {

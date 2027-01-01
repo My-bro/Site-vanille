@@ -2,33 +2,23 @@ import Link from "next/link";
 import { brand } from "@/lib/brand";
 import { NewsletterForm } from "./newsletter-form";
 
-const columns = [
-  { title: "Boutique", links: [["Vanille", "/boutique?rayon=vanille"], ["Épices", "/boutique?rayon=epices"], ["La vanille de Madagascar", "/vanille-de-madagascar"]] },
-  { title: "Commande", links: [["Suivre ma commande", "/suivi"], ["Livraison et retours", "/livraison"], ["Renoncer au contrat ici", "/retractation"]] },
-  { title: "Informations", links: [["Conditions de vente", "/conditions"], ["Mentions légales", "/mentions-legales"], ["Confidentialité", "/confidentialite"], ["Crédits photos", "/credits"]] },
-];
+/** Les rayons sont déjà dans la barre du bas et le menu : ici, seulement ce qu'on vient chercher en bas de page. */
+const help = [["Suivre ma commande", "/suivi"], ["Livraison et retours", "/livraison"], ["Renoncer au contrat ici", "/retractation"]];
+const legal = [["Conditions de vente", "/conditions"], ["Mentions légales", "/mentions-legales"], ["Confidentialité", "/confidentialite"], ["Crédits", "/credits"]];
 
 export function Footer() {
   return (
-    <footer className="bg-panel text-white max-md:pb-24 max-md:[body:has([data-buy-bar])_&]:pb-40">
-      <div className="shell grid grid-cols-1 gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
-        <div>
-          <p className="title mb-3 text-3xl">Prévenus au prochain arrivage</p>
-          <p className="mb-5 max-w-sm text-white/75">Un e-mail quand un lot de vanille arrive, quelques idées de cuisine, rien d’autre.</p>
-          <NewsletterForm />
-        </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
-          {columns.map((column) => (
-            <div key={column.title}>
-              <p className="mb-2 font-semibold">{column.title}</p>
-              {column.links.map(([label, href]) => (
-                <Link key={href} href={href} className="flex min-h-11 items-center text-white/75 underline-offset-4 hover:text-white hover:underline">{label}</Link>
-              ))}
-            </div>
-          ))}
-        </div>
+    <footer className="overflow-hidden bg-panel text-white">
+      <div className="shell grid gap-10 pt-16 md:grid-cols-2 md:gap-16 md:pt-28">
+        <div className="max-w-md"><NewsletterForm /></div>
+        <nav aria-label="Aide" className="md:justify-self-end">
+          {help.map(([label, href]) => <Link key={href} href={href} className="flex min-h-11 items-center text-lg underline-offset-4 hover:underline">{label}</Link>)}
+        </nav>
       </div>
-      <p className="shell border-t border-white/15 py-6 text-sm text-white/75">© {new Date().getFullYear()} {brand.name}</p>
+      <p aria-hidden className="title mt-12 text-center text-[17.4vw] leading-[0.9] whitespace-nowrap text-white/95 md:mt-24">{brand.name}</p>
+      <nav aria-label="Informations légales" className="shell flex flex-wrap justify-between gap-x-5 pt-4 pb-4 text-sm text-white/75 md:justify-start md:gap-x-8 md:pb-8">
+        {legal.map(([label, href]) => <Link key={href} href={href} className="flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline">{label}</Link>)}
+      </nav>
     </footer>
   );
 }

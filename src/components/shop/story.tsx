@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { scroller } from "@/lib/scroll";
 
 const steps = [
   { title: "Marier la fleur", time: "Un seul jour", short: "Une pointe de bois, une fleur, un seul matin pour la féconder.", text: "Une pointe de bois soulève la fine membrane qui sépare le pollen du pistil, le pouce les rapproche. Le geste vient d’Edmond Albius, enfant esclave à La Réunion, en 1841." },
@@ -47,7 +48,7 @@ export function Story() {
       setStill(reduced.matches);
       if (near) setShape(shapeNow());
     };
-    const approach = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near = true; choose(); approach.disconnect(); } }, { rootMargin: "100% 0px" });
+    const approach = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near = true; choose(); approach.disconnect(); } }, { root: scroller(), rootMargin: "100% 0px" });
     approach.observe(node);
     reduced.addEventListener("change", choose);
     wide.addEventListener("change", choose);
@@ -127,19 +128,20 @@ export function Story() {
   const step = steps[active];
   const poster = (format: string) => `/etapes/${format}${still || (!shown && active) ? `-${active + 1}` : ""}.webp?v=${VERSION}`;
   return (
-    <section className="bg-[#1e120b] pt-8 text-white md:pt-28">
-      <h2 className="title shell relative z-10 text-[2.75rem] md:text-7xl">Plus d’un an pour une gousse</h2>
-      <div ref={stage} className="relative isolate -mt-32 flex min-h-[min(46rem,calc(100svh-4rem-var(--tab-bar)))] flex-col justify-end overflow-hidden md:mt-12 md:min-h-[max(38rem,min(calc(100svh-4rem),62vw))]">
+    <section data-scene className="relative bg-[#1e120b] text-white">
+      <h2 className="title shell z-10 text-[2.75rem] absolute inset-x-0 top-20 md:top-28 md:text-7xl">Plus d’un an pour une gousse</h2>
+      <div ref={stage} className="relative isolate flex min-h-[max(34rem,var(--screen))] flex-col justify-end overflow-hidden md:min-h-[max(38rem,min(var(--screen),62vw))]">
         <picture className="contents [&>source]:hidden">
           <source media={WIDE} srcSet={poster("paysage")} />
           <img suppressHydrationWarning src={poster("portrait")} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         </picture>
         {source && <video key={source.url} ref={video} src={source.url} muted loop playsInline preload="auto" aria-label="Les étapes, de la fleur mariée à la main aux gousses affinées" className={`absolute inset-0 -z-20 size-full object-cover transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`} />}
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-56 bg-linear-to-b from-[#1e120b] to-transparent md:h-40" />
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-72 bg-linear-to-b from-[#1e120b] to-transparent md:h-96" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-linear-to-t from-[#1e120b] to-transparent" />
 
-        {/* Verre fumé léger : il naît en fondu, sans ligne, et laisse deviner l'image. */}
+        {/* Téléphone : rien que l'image et le texte. Grand écran : un verre fumé léger, sans bord. */}
         <div className="relative">
-          <div aria-hidden className="absolute inset-x-0 -top-24 bottom-0 -z-10 bg-linear-to-t from-[#1a0f09]/75 to-[#1a0f09]/25 backdrop-blur-[5px] [mask-image:linear-gradient(to_top,black_62%,transparent)] md:-top-32" />
+          <div aria-hidden className="absolute inset-x-0 -top-24 bottom-0 -z-10 bg-linear-to-t from-[#1e120b]/75 to-[#1e120b]/25 md:backdrop-blur-[5px] [mask-image:linear-gradient(to_top,black_62%,transparent)] md:-top-32" />
           <div className="shell pt-5 pb-4 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start md:gap-16 md:pt-9 md:pb-6">
             {/* Les quatre textes occupent la même case : le panneau garde sa hauteur d'une étape à l'autre. */}
             <div className="grid md:contents">

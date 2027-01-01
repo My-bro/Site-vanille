@@ -65,7 +65,7 @@ function MobileMenu() {
 
 export function Header() {
   return (
-    <header className="ios-anchor sticky top-0 z-40 border-b bg-background">
+    <header className="shop-header sticky top-0 z-40 border-b bg-background">
       <div className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center max-md:px-2">
         <MobileMenu />
         <nav className="hidden gap-8 md:flex">
@@ -90,7 +90,7 @@ function Island({ className, strokeWidth }: { className?: string; strokeWidth?: 
   );
 }
 
-/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran. Masquée seulement pendant la commande. */
+/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran, dans le flux (voir shell.tsx). Masquée seulement pendant la commande. */
 export function TabBar() {
   const pathname = usePathname();
   const count = useCount();
@@ -102,7 +102,7 @@ export function TabBar() {
     { href: "/vanille-de-madagascar", label: "Madagascar", icon: Island, active: pathname === "/vanille-de-madagascar" },
   ];
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex h-(--tab-bar) ios-anchor border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Navigation principale" className="relative z-40 flex h-(--tab-bar) shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
       {items.map(({ href, label, icon: Icon, active }) => (
         <Link key={href} href={href} className={tab(active)} aria-current={active ? "page" : undefined}>
           <Icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} />

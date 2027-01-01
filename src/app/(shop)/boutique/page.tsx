@@ -19,7 +19,7 @@ export default async function Shop({ searchParams }: PageProps<"/boutique">) {
   return (
     <div className="shell pt-8 pb-20">
       <h1 className="title text-5xl md:text-7xl">{shelf.title}</h1>
-      <nav aria-label="Rayons" className="sticky top-16 z-20 -mx-5 mt-5 mb-6 flex gap-2 bg-background px-5 py-3">
+      <nav aria-label="Rayons" className="under-header sticky top-16 z-20 -mx-5 mt-5 mb-6 flex gap-2 bg-background px-5 py-3">
         {shelves.map((option) => (
           <Link key={option.label} href={option.id ? `/boutique?rayon=${option.id}` : "/boutique"} scroll={false} aria-current={option === shelf ? "page" : undefined}
             className={cn("flex h-11 items-center rounded-md border px-5 font-medium", option === shelf ? "border-foreground bg-foreground text-background" : "border-input")}>{option.label}</Link>

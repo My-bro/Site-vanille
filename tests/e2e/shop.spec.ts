@@ -335,64 +335,28 @@ test.describe("Service client", () => {
 });
 
 test.describe("Accueil", () => {
-  test("l’essence coule au défilement, puis la page reprend", async ({ page }) => {
-    await page.goto("/");
-    const canvas = page.locator("canvas");
-    await expect(canvas).toHaveCSS("opacity", "1");
-    const buy = page.getByRole("link", { name: /Choisir mes gousses, dès/ });
-    await expect(buy).toBeInViewport({ ratio: 1 });
-    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
-    await page.waitForTimeout(3000);
-    const before = await seen();
-    await page.evaluate(() => scrollTo(0, innerHeight * 2.2));
-    await expect(page.getByText("Tout le parfum est là")).toBeVisible();
-    await expect(buy).toBeHidden();
-    expect(await seen()).not.toBe(before);
-    await page.getByRole("heading", { name: "On la marie à la main" }).scrollIntoViewIfNeeded();
-    await expect(canvas).not.toBeInViewport();
-  });
-
-  test("sans animation demandée, tout tient sur un écran", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
-    const height = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight / innerHeight);
-    expect(height).toBeLessThan(1);
-  });
-});
-
-test.describe("Accueil sur ordinateur", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
-
-  test("la goutte perle seule, puis descend à chaque cran de molette", async ({ page }) => {
+  test("la goutte tombe seule, sans retenir le défilement", async ({ page }) => {
     const missing: string[] = [];
     page.on("response", (response) => { if (response.url().includes("/essence/") && !response.ok()) missing.push(response.url()); });
     await page.goto("/");
-    const canvas = page.locator("canvas");
-    await expect(canvas).toHaveCSS("opacity", "1");
-    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
-    /** L’image une fois immobile : deux relevés identiques de suite. */
-    const settled = async () => {
-      let last = "";
-      await expect.poll(async () => { const now = await seen(), same = now === last; last = now; return same; }, { intervals: [400] }).toBe(true);
-      return last;
-    };
-
-    // Sans toucher à rien, l’essence commence à couler.
-    const arrival = await seen();
-    await expect.poll(seen).not.toBe(arrival);
-    await page.waitForTimeout(3000);
-
-    // Puis chaque cran la fait avancer, sans palier, jusqu’à la fin de la section.
-    const pictures = [await settled()];
-    const travel = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight - node.firstElementChild!.clientHeight);
-    await page.mouse.move(720, 450);
-    for (let notch = 0; notch < 8; notch++) {
-      await page.mouse.wheel(0, travel / 8);
-      pictures.push(await settled());
-    }
-    expect(new Set(pictures).size).toBe(pictures.length);
+    await expect(page.getByRole("link", { name: /Choisir mes gousses, dès/ })).toBeInViewport({ ratio: 1 });
+    const film = page.locator("video").first();
+    await expect(page.locator("[data-film]").first()).toHaveAttribute("data-film", "joue", { timeout: 15_000 });
+    const time = () => film.evaluate((node: HTMLVideoElement) => node.currentTime);
+    const before = await time();
+    await expect.poll(time).not.toBe(before);
+    await page.getByRole("button", { name: "Mettre le film en pause" }).click();
+    await expect.poll(() => film.evaluate((node: HTMLVideoElement) => node.paused)).toBe(true);
+    const height = await page.locator("[data-film]").first().evaluate((node) => node.clientHeight / innerHeight);
+    expect(height).toBeLessThanOrEqual(1);
     expect(missing).toEqual([]);
+  });
+
+  test("sans animation demandée, la première image suffit", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("img", { name: /goutte d’essence/ })).toBeInViewport();
+    await expect(page.locator("video")).toHaveCount(0);
   });
 });
 
@@ -421,9 +385,9 @@ test.describe("Fiche produit", () => {
   });
 });
 
-test.describe("Barre du pouce", () => {
-  const bar = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
+const bar = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
 
+test.describe("Barre du pouce", () => {
   test("reste en bas sur toutes les pages, sauf pendant la commande", async ({ page }) => {
     for (const path of ["/", "/boutique", "/produit/gousses-gourmet", "/vanille-de-madagascar", "/c/lea-cuisine", "/suivi"]) {
       await page.goto(path);
@@ -439,9 +403,56 @@ test.describe("Barre du pouce", () => {
     const nav = await bar(page).boundingBox();
     expect(Math.abs(buy!.y + buy!.height - nav!.y)).toBeLessThanOrEqual(1);
     // En bas de page, rien du pied de page ne reste caché derrière.
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    const last = await page.locator("footer > p").boundingBox();
+    await page.locator("#page").evaluate((node) => node.scrollTo(0, node.scrollHeight));
+    const last = await page.locator("footer > nav").boundingBox();
     expect(last!.y + last!.height).toBeLessThanOrEqual(buy!.y + 1);
+  });
+});
+
+test.describe("Défilement au téléphone", () => {
+  const move = (page: Page, top: number) => page.locator("#page").evaluate((node, value) => node.scrollTo({ top: value, behavior: "instant" }), top);
+
+  test("les barres tiennent pendant des gestes brusques", async ({ page }) => {
+    await page.goto("/vanille-de-madagascar");
+    const header = page.locator("header").first();
+    await expect(header).toBeInViewport();
+    for (const top of [4000, 200, 99999, 1200, 3000, -500, 2500]) {
+      await move(page, top);
+      const box = await bar(page).boundingBox();
+      expect(Math.abs(box!.y + box!.height - 844)).toBeLessThanOrEqual(1);
+    }
+    // Le document ne bouge jamais : iOS n'a aucune barre « fixed » à déplacer.
+    expect(await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight])).toEqual([0, 0]);
+    // En descendant, la barre du haut sort ; en remontant, elle revient, collée en haut.
+    await move(page, 2700);
+    await expect(header).not.toBeInViewport();
+    await move(page, 2600);
+    await expect.poll(async () => Math.round((await header.boundingBox())!.y)).toBe(0);
+    await move(page, 0);
+    await expect(header).toBeInViewport({ ratio: 1 });
+  });
+
+  test("l’aimant recentre une image toute proche, et laisse libre ailleurs", async ({ page }) => {
+    await page.goto("/vanille-de-madagascar");
+    const scene = page.locator("[data-scene]").first();
+    const gap = () => scene.evaluate((node) => Math.round(node.getBoundingClientRect().top));
+    const place = (await gap()) + 0;
+    await move(page, place - 60);
+    await expect.poll(gap).toBe(0);
+    await move(page, place - 300);
+    await page.waitForTimeout(600);
+    expect(await gap()).toBe(300);
+  });
+
+  test("le retour ramène à l’endroit quitté", async ({ page }) => {
+    await page.goto("/boutique");
+    await move(page, 700);
+    const link = page.locator("main a[href^='/produit/']").nth(3);
+    await link.evaluate((node: HTMLElement) => node.click());
+    await expect(page).toHaveURL(/produit/);
+    await expect.poll(() => page.locator("#page").evaluate((node) => node.scrollTop)).toBe(0);
+    await page.goBack();
+    await expect.poll(() => page.locator("#page").evaluate((node) => node.scrollTop)).toBe(700);
   });
 });
 
@@ -490,18 +501,25 @@ test.describe("Page Madagascar", () => {
   });
 
   test("les photos restent visibles si le script des fondus échoue", async ({ page }) => {
-    await page.addInitScript(() => { Object.defineProperty(window, "visualViewport", { get() { throw new Error("absent"); } }); });
+    await page.addInitScript(() => {
+      // Seul le script des fondus, premier à écouter, tombe en panne.
+      document.addEventListener = () => { Reflect.deleteProperty(document, "addEventListener"); throw new Error("absent"); };
+    });
     await page.goto("/vanille-de-madagascar");
     await expect(page.getByRole("img", { name: /forêt/i }).first()).toHaveCSS("opacity", "1");
   });
 
-  test("montre les étapes une à une et recadre la bonne gousse", async ({ page }) => {
-    await page.goto("/vanille-de-madagascar");
+  test("montre les étapes une à une sur l’accueil", async ({ page }) => {
+    await page.goto("/");
     await expect(page.getByRole("heading", { name: "Plus d’un an pour une gousse" })).toBeVisible();
     const dry = page.getByRole("button", { name: /Échauder, sécher/ });
     await dry.scrollIntoViewIfNeeded();
     await dry.click();
     await expect(page.getByText(/Soleil le matin, ombre/)).toBeVisible();
+  });
+
+  test("recadre la bonne gousse", async ({ page }) => {
+    await page.goto("/vanille-de-madagascar");
     const sign = page.getByRole("button", { name: "Elle brille" });
     await sign.scrollIntoViewIfNeeded();
     await sign.click();
