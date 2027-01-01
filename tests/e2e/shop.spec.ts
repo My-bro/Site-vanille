@@ -359,6 +359,30 @@ test.describe("Fiche produit", () => {
   });
 });
 
+test.describe("Barre du pouce", () => {
+  const bar = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
+
+  test("reste en bas sur toutes les pages, sauf pendant la commande", async ({ page }) => {
+    for (const path of ["/", "/boutique", "/produit/gousses-gourmet", "/vanille-de-madagascar", "/c/lea-cuisine", "/suivi"]) {
+      await page.goto(path);
+      await expect(bar(page), path).toBeInViewport({ ratio: 1 });
+    }
+    await page.goto("/commande");
+    await expect(bar(page)).toHaveCount(0);
+  });
+
+  test("le bouton d’achat se pose juste au-dessus", async ({ page }) => {
+    await page.goto("/produit/gousses-gourmet");
+    const buy = await page.locator("[data-buy-bar]").boundingBox();
+    const nav = await bar(page).boundingBox();
+    expect(Math.abs(buy!.y + buy!.height - nav!.y)).toBeLessThanOrEqual(1);
+    // En bas de page, rien du pied de page ne reste caché derrière.
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const last = await page.locator("footer > p").boundingBox();
+    expect(last!.y + last!.height).toBeLessThanOrEqual(buy!.y + 1);
+  });
+});
+
 test.describe("Tenue à l’écran", () => {
   const shop = ["/", "/boutique", "/boutique?rayon=epices", "/produit/gousses-gourmet", "/produit/feve-tonka", "/vanille-de-madagascar", "/c/lea-cuisine", "/commande", "/suivi", "/retractation", "/livraison", "/conditions", "/mentions-legales", "/confidentialite", "/credits"];
   const admin = ["/admin", "/admin/commandes?etat=toutes", "/admin/commandes/2", "/admin/produits", "/admin/produits/1", "/admin/createurs", "/admin/createurs/1", "/admin/plus", "/admin/plus/livraison", "/admin/plus/paiement", "/admin/plus/messages", "/admin/plus/notifications", "/admin/plus/clients"];

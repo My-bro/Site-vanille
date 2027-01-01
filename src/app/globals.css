@@ -39,6 +39,8 @@
   --stage-3-foreground: #ffffff;
   color-scheme: light;
   --radius: 0.125rem;
+  /* Hauteur de la barre du pouce, encoche comprise. */
+  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom));
 }
 
 /* Mode sombre : du marron, du cacao au café, jamais de gris ni de noir pur. */

@@ -10,7 +10,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="bg-panel text-white max-md:pb-24">
+    <footer className="bg-panel text-white max-md:pb-24 max-md:[body:has([data-buy-bar])_&]:pb-40">
       <div className="shell grid grid-cols-1 gap-12 py-16 md:grid-cols-[1.2fr_2fr]">
         <div>
           <p className="title mb-3 text-3xl">Prévenus au prochain arrivage</p>

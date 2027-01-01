@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Photo } from "@/components/photo";
 import { Details } from "@/components/shop/details";
 import { ProductCard } from "@/components/shop/product-card";
-import { StickyCta } from "@/components/shop/sticky-cta";
 import { Story } from "@/components/shop/story";
 import { Button } from "@/components/ui/button";
 import { fromPrice, getProducts } from "@/lib/catalog";
@@ -42,7 +41,7 @@ export default async function Madagascar() {
         <div className="shell pt-40 pb-10 md:pb-20">
           <h1 className="title max-w-[12ch] text-[clamp(2.75rem,12.5vw,7rem)]">Elle naît au nord-est de Madagascar</h1>
           <p className="mt-4 max-w-lg text-lg text-white/85">Forêt humide, chaleur, pluie : la région de la Sava réunit ce que demande cette orchidée. L’île fournit environ 80 % de la vanille du monde.</p>
-          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90 max-md:hidden"><a href="#choisir">Voir les gousses{from && `, dès ${from}`}</a></Button>
+          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90"><a href="#choisir">Voir les gousses{from && `, dès ${from}`}</a></Button>
         </div>
       </section>
 
@@ -83,7 +82,6 @@ export default async function Madagascar() {
         <Details items={faq} />
         <p className="mt-8 text-muted-foreground">Autre chose ? <Link href="/boutique" className="font-semibold text-foreground underline underline-offset-4">Parcourez la boutique</Link>.</p>
       </section>
-      <StickyCta href="#choisir" label="Voir les gousses" note={from ? `dès ${from}` : ""} />
     </>
   );
 }
