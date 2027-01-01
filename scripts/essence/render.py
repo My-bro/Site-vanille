@@ -74,7 +74,7 @@ def _bend():
     """La gousse part de la goutte, monte, se referme en crochet, puis son long corps file vers la droite."""
     s = np.linspace(-0.01, 26, 5000)
     # angle depuis la verticale : presque droit au bout mouillé, puis la boucle, puis le corps qui redescend un peu
-    angle = -0.12 - 0.62 * ease(s, 0.1, 1.5) + 2.72 * ease(s, 1.1, 4.4) - 0.30 * ease(s, 4.2, 7.5) + 0.07 * np.sin(s * 0.9) * ease(s, 4, 7)
+    angle = -0.12 - 0.70 * ease(s, 0.1, 1.3) + 2.80 * ease(s, 1.0, 3.5) - 0.34 * ease(s, 3.3, 7.0) + 0.07 * np.sin(s * 0.9) * ease(s, 4, 7)
     h = s[1] - s[0]
     x, z = np.cumsum(np.sin(angle)) * h, np.cumsum(np.cos(angle)) * h
     at = np.searchsorted(s, 0)
@@ -89,7 +89,8 @@ def spine(s):
 
 
 def base_radius(s):
-    return (0.36 + 0.09 * ease(s, 0, 2.0) - 0.07 * ease(s, 1.9, 3.2) + 0.10 * ease(s, 3.6, 8)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.13), 0, 1)) * (1 + 0.05 * np.sin(s * 1.3) + 0.03 * np.sin(s * 3.1 + 1))
+    """Une queue fine qui s'évase au bout, comme celle de la gousse du haut, puis le corps qui s'épaissit."""
+    return (0.19 + 0.06 * np.exp(-((s - 0.12) / 0.16) ** 2) + 0.21 * ease(s, 0.9, 5.5)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.05), 0, 1)) * (1 + 0.04 * np.sin(s * 1.3) + 0.02 * np.sin(s * 3.1 + 1))
 
 
 def behind(s):
@@ -135,7 +136,7 @@ def lean(z):
     return spine(s)[:, 0] * POD
 
 
-WET = 2.6                                  # hauteur de peau mouillée, au plus haut
+WET = 1.9                                  # hauteur de peau mouillée, au plus haut
 
 
 def coat(path):
@@ -157,7 +158,7 @@ def coat(path):
 
 def edge(z, theta):
     """Bord irrégulier : la pellicule passe sous la peau plus ou moins haut selon le côté."""
-    top = 1.75 + 0.42 * np.cos(theta + 1.9) + 0.18 * np.sin(2 * theta + 0.7) + 0.09 * np.sin(5 * theta)
+    top = 1.25 + 0.24 * np.cos(theta + 1.9) + 0.10 * np.sin(2 * theta + 0.7) + 0.05 * np.sin(5 * theta)
     return -0.16 * ease(z[:, None], top[None] - 0.9, top[None])
 
 
@@ -217,7 +218,7 @@ def bokeh():
         disc = 1 / (1 + np.exp((d - 1) * 11)) * (0.80 + 0.20 * np.clip(d, 0, 1) ** 4)
         tone = np.array([[1.0, 0.62, 0.28], [0.95, 0.74, 0.46], [0.75, 0.36, 0.14]][r.integers(3)])
         image += disc[..., None] * tone * r.uniform(0.03, 0.30)
-    image *= (0.30 + 0.70 * ease(y, 14 / 45, 0.385))[..., None]     # horizon fondu
+    image *= (0.06 + 0.94 * ease(y, 14 / 45, 0.40))[..., None]     # horizon fondu
     image[y < 13.8 / 45] = 0.004                # sous la surface, rien ne brille
     bm = bpy.data.images.new("decor", w, h, float_buffer=True)
     bm.pixels.foreach_set(np.concatenate([image, np.ones((h, w, 1))], -1).astype(np.float32).ravel())
