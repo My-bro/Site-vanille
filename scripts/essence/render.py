@@ -122,7 +122,9 @@ def film(t):
     behind = ease(S, front - 0.05, front + 0.5) * ease(S, 6.6, 4.6)
     bead = np.exp(-(((S - front - 0.45) / 0.38) ** 2)) * ease(t, -0.1, 0.02) * ease(front, -0.5, 0.6)
     width = 0.20 + 0.05 * np.sin(S * 2.1 + 1) + 0.16 * bead + 0.9 * ease(S, 0.9, 0.0) * ease(front, 0.6, -0.5)
-    h = (0.075 + 0.10 * bead) * np.exp(-((a / width) ** 2)) * behind - 0.20 * (1 - np.exp(-((a / (width * 1.5)) ** 4)) * behind)
+    # Près de la pointe, une pellicule fine : la goutte doit s'élargir sans bourrelet au-dessus d'elle.
+    coat = lerp(0.2, 1, ease(S, 0.7, 2.2))
+    h = coat * (0.075 + 0.10 * bead) * np.exp(-((a / width) ** 2)) * behind - 0.20 * (1 - np.exp(-((a / (width * 1.5)) ** 4)) * behind)
     r = np.maximum(base_radius(S) + h, 0.01)
     return grid_mesh("film", tube(s, theta, r), caps=True)
 
@@ -137,7 +139,7 @@ def thread_radius(z, t):
     """Rayon du filet : large sous la pointe, fin dans la chute."""
     settle = ease(t, 0.40, 0.62)
     thin = lerp(0.105, 0.092, settle) - 0.018 * np.clip(-z / 11, 0, 1)
-    return thin * (1 + 0.05 * np.sin(z * 2.3 + t * 40)) + 0.11 * np.exp(z / 0.42) + 0.05 * np.exp(z / 1.5)
+    return thin * (1 + 0.012 * np.sin(z * 2.3 + t * 40)) + 0.11 * np.exp(z / 0.42) + 0.05 * np.exp(z / 1.5)
 
 
 def drip(t):
@@ -146,20 +148,33 @@ def drip(t):
         return None
     grown = ease(t, 0.09, 0.32)
     landed = front_z(t) <= FLOOR + 0.3
-    rb = 0.03 + 0.31 * grown - 0.07 * ease(t, 0.36, 0.5)
+    theta = np.linspace(0, TAU, 96, endpoint=False)
+    # Bord de l'essence sur la peau : plus haut du côté de la fente, jamais un anneau net.
+    edge = 1.45 + 0.55 * np.cos(theta - SLIT) + 0.10 * np.sin(3 * theta + 1)
+    top = 2.3
+    rb = 0.31 + 0.15 * grown - 0.20 * ease(t, 0.34, 0.5)
     w = np.linspace(0, 1, 700)
-    z = z0 + (0.55 - z0) * (0.5 - 0.5 * np.cos(np.pi * w))
+    z = z0 + (top - z0) * (0.5 - 0.5 * np.cos(np.pi * w))
     u = z - z0
-    r = thread_radius(np.minimum(z, 0), t) * (0.25 + 0.75 * grown)
-    # Au-dessus de la pointe, la goutte épouse la gousse puis s'y fond.
-    r = np.where(z > 0, lerp(r, base_radius(np.maximum(z, 0)) - 0.03, ease(z, 0, 0.5)), r)
+    skin = base_radius(np.maximum(z, 0)) * np.where(z > 0, 1, 0.5)
+    neck = 0.315
+    # Suspendue : une poire. Le rayon part de la gousse et ne fait que grandir jusqu'au ventre.
+    pear = np.maximum(lerp(neck, max(rb, neck), ease(z, 0.9, z0 + rb)), np.where(z > 0.5, skin + 0.02, 0))
+    hanging = lerp(skin, pear, ease(grown, 0.0, 0.35))
+    # Partie : le haut s'effile en un filet, la goutte reste au bout.
+    funnel = np.maximum(lerp(thread_radius(0, t), neck, ease(z, 0, 0.9)), skin + 0.02)
+    thread = np.where(z > 0, funnel, thread_radius(np.minimum(z, 0), t))
     if not landed:
-        cap = np.sqrt(np.clip(1 - (1 - np.minimum(u / rb, 1)) ** 2, 0, 1))
-        bulb = np.maximum(rb - r, 0) * ease(z, 0.25, -0.35) * np.exp(-((np.maximum(u - rb, 0) / (1.5 * rb)) ** 2))
-        r = np.where(u < rb, np.maximum(rb, r) * cap, r + bulb)
-    theta = np.linspace(0, TAU, 64, endpoint=False)
+        thread = thread + np.maximum(rb - thread, 0) * ease(z, 0.25, -0.35) * np.exp(-((np.maximum(u - rb, 0) / (1.9 * rb)) ** 2))
+    r = lerp(hanging, thread, ease(t, 0.31, 0.44))
+    if not landed:
+        r = r * np.sqrt(np.clip(1 - (1 - np.minimum(u / rb, 1)) ** 2, 0, 1))
+    # En montant, la pellicule s'amincit puis passe sous la peau.
+    sink = ease(z[:, None], edge[None] - 0.9, edge[None])
+    r = np.maximum(r[:, None] - 0.11 * sink, 0.004)
     sway = 0.03 * np.sin(z * 0.7 + t * 9) * np.clip(-z / 4, 0, 1)
-    pts = np.stack([(sway + np.where(z > 0, spine(np.maximum(z, 0))[:, 0], 0))[:, None] + r[:, None] * np.cos(theta), r[:, None] * np.sin(theta), np.repeat(z[:, None], 64, 1)], -1)
+    axis = sway + np.where(z > 0, spine(np.maximum(z, 0))[:, 0], 0)
+    pts = np.stack([axis[:, None] + r * np.cos(theta), r * np.sin(theta), np.repeat(z[:, None], len(theta), 1)], -1)
     return grid_mesh("goutte", pts, caps=True)
 
 
@@ -261,6 +276,19 @@ c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
 c.max_bounces, c.transmission_bounces, c.glossy_bounces, c.diffuse_bounces = 10, 10, 4, 2
 c.caustics_reflective = c.caustics_refractive = False
 c.seed = 3
+# Carte graphique si elle est là : 4 s par image au lieu de plusieurs minutes.
+prefs = bpy.context.preferences.addons["cycles"].preferences
+for kind in ("OPTIX", "CUDA", "HIP", "METAL"):
+    try:
+        prefs.compute_device_type = kind
+    except TypeError:
+        continue
+    prefs.refresh_devices()
+    if any(d.type == kind for d in prefs.devices):
+        for d in prefs.devices:
+            d.use = d.type == kind
+        c.device, c.denoising_use_gpu = "GPU", True
+        break
 scene.render.use_persistent_data = True
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"

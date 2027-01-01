@@ -3,22 +3,21 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Séquence calculée par scripts/essence : un dossier par orientation, deux définitions chacun. `focus` : partie gardée au recadrage. */
+/** Séquence calculée par scripts/essence : un dossier par orientation, deux définitions chacun. `focus` : partie gardée au recadrage. `intro` : images jouées seules à l’arrivée, avant que la goutte touche le titre ou le bas de l’écran. */
 const FRAMES = 80;
-/** Images jouées seules à l'arrivée : l'essence descend dans la fente et commence à perler. */
-const INTRO = 17;
-const INTRO_MS = 2200;
+/** Durée de l'arrivée : l'essence descend seule dans la fente et gonfle, le premier cran de défilement la fait tomber. */
+const INTRO_MS = 2400;
 /** Images décodées gardées autour de l'image affichée. Au-delà, la mémoire d'un téléphone souffre. */
 const WINDOW = 7;
 const SETS = {
-  telephone: { width: 1080, height: 1920, sizes: [720, 1080], focus: [0.5, 1] },
-  ecran: { width: 2560, height: 1440, sizes: [1440, 2560], focus: [0.64, 0.5] },
+  telephone: { width: 1080, height: 1920, sizes: [720, 1080], focus: [0.5, 1], intro: 17 },
+  ecran: { width: 2560, height: 1440, sizes: [1440, 2560], focus: [0.64, 1], intro: 19 },
 } as const;
-/** Séquence pour grand écran encore en calcul : en attendant, une image fixe et aucun défilement retenu. */
-const WIDE_READY = false;
 const WIDE = "(min-aspect-ratio: 1/1)";
 
-const url = (set: keyof typeof SETS, size: number, frame: number) => `/essence/${set}-${size}/${String(frame).padStart(2, "0")}.webp`;
+/** À augmenter quand les images sont recalculées : les navigateurs les gardent une semaine. */
+const VERSION = 2;
+const url = (set: keyof typeof SETS, size: number, frame: number) => `/essence/${set}-${size}/${String(frame).padStart(2, "0")}.webp?v=${VERSION}`;
 
 /** Charge d'abord une image sur 8, puis comble : le geste répond tout de suite, même sur un réseau lent. */
 function loadingOrder() {
@@ -42,8 +41,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
     const section = track.current, surface = canvas.current;
     const context = surface?.getContext("2d", { alpha: false });
     if (!section || !surface || !context) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
-    if (still.matches || (!WIDE_READY && matchMedia(WIDE).matches)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const blobs = new Map<number, Blob>();
     const bitmaps = new Map<number, ImageBitmap | null>();
@@ -54,6 +52,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
 
     const target = () => {
       const travel = section.offsetHeight - surface.offsetHeight;
+      if (travel <= 0) return 0;
       const top = section.getBoundingClientRect().top - parseFloat(getComputedStyle(surface.parentElement!).top || "0");
       return Math.min(1, Math.max(0, -top / travel));
     };
@@ -75,7 +74,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
       const worker = async () => {
         for (let frame = queue.shift(); frame !== undefined; frame = queue.shift()) {
           try {
-            const response = await fetch(url(set, size, frame), { signal, priority: frame < INTRO ? "high" : "low" } as RequestInit);
+            const response = await fetch(url(set, size, frame), { signal, priority: frame < SETS[set].intro ? "high" : "low" } as RequestInit);
             if (response.ok) blobs.set(frame, await response.blob());
           } catch {
             if (signal.aborted) return;
@@ -90,7 +89,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
       const ratio = Math.min(devicePixelRatio || 1, 3);
       const width = Math.round(surface.offsetWidth * ratio), height = Math.round(surface.offsetHeight * ratio);
       if (surface.width !== width || surface.height !== height) { surface.width = width; surface.height = height; drawn = -1; }
-      const nextSet = WIDE_READY && matchMedia(WIDE).matches ? "ecran" : "telephone";
+      const nextSet = matchMedia(WIDE).matches ? "ecran" : "telephone";
       const source = SETS[nextSet];
       const needed = source.width * Math.max(width / source.width, height / source.height);
       const nextSize = needed > source.sizes[0] * 1.15 ? source.sizes[1] : source.sizes[0];
@@ -121,7 +120,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
       position += (goal - position) * 0.22;
       if (Math.abs(goal - position) < 0.0008) position = goal;
       if (!started && blobs.has(0)) started = now;
-      const intro = started ? Math.min(1, (now - started) / INTRO_MS) * INTRO : 0;
+      const intro = started ? Math.min(1, (now - started) / INTRO_MS) * SETS[set].intro : 0;
       const frame = Math.round(intro + position * (FRAMES - 1 - intro));
 
       // L'image voulue, sinon la plus proche déjà prête.
@@ -148,7 +147,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
         node.style.transform = `translate3d(0, ${(1 - enter) * 24 - (1 - leave) * 24}px, 0)`;
         node.style.visibility = opacity > 0 ? "visible" : "hidden";
       });
-      if (visible && (position !== goal || (started && intro < INTRO))) wake();
+      if (visible && (position !== goal || (started && intro < SETS[set].intro))) wake();
     };
     const wake = () => { if (!raf && !ended) raf = requestAnimationFrame(tick); };
 
@@ -168,20 +167,21 @@ export function Pour({ beats }: { beats: Beat[] }) {
     };
   }, [beats]);
 
+  // Téléphone couché : le texte dépasse l'écran, on ne fige rien et seule l'arrivée se joue.
   return (
-    <section ref={track} aria-label="L’essence de vanille" className={cn("relative h-[330svh] bg-[#1e120b] text-white motion-reduce:h-auto", !WIDE_READY && "[@media(min-aspect-ratio:1/1)]:h-auto")}>
+    <section ref={track} aria-label="L’essence de vanille" className="relative h-[330svh] bg-[#1e120b] text-white motion-reduce:h-auto [@media(max-height:500px)]:h-auto">
       <div className="sticky top-16 h-[calc(100svh-8rem-env(safe-area-inset-bottom))] min-h-96 overflow-hidden md:h-[calc(100svh-4rem)]">
         <picture className="contents [&>source]:hidden">
           <source media={`(prefers-reduced-motion: reduce) and ${WIDE}`} srcSet={url("ecran", 2560, 24)} />
           <source media="(prefers-reduced-motion: reduce)" srcSet={url("telephone", 1080, 24)} />
-          <source media={WIDE} srcSet={`${url("ecran", 1440, WIDE_READY ? 0 : 24)} 1440w, ${url("ecran", 2560, WIDE_READY ? 0 : 24)} 2560w`} sizes="100vw" />
-          <img src={url("telephone", 720, 0)} srcSet={`${url("telephone", 720, 0)} 720w, ${url("telephone", 1080, 0)} 1080w`} sizes="100vw" alt="Une gousse de vanille d’où coule un filet d’essence ambrée" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_100%] landscape:object-[64%_50%]" />
+          <source media={WIDE} srcSet={`${url("ecran", 1440, 0)} 1440w, ${url("ecran", 2560, 0)} 2560w`} sizes="100vw" />
+          <img src={url("telephone", 720, 0)} srcSet={`${url("telephone", 720, 0)} 720w, ${url("telephone", 1080, 0)} 1080w`} sizes="100vw" alt="Une gousse de vanille d’où coule un filet d’essence ambrée" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_100%] landscape:object-[64%_100%]" />
         </picture>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/60 to-transparent md:hidden" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-[#1e120b] to-transparent max-md:hidden" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/60 to-transparent md:landscape:hidden" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-40 bg-linear-to-t from-[#1e120b] to-transparent md:landscape:block" />
         {beats.map(({ from, className, content }, index) => (
-          <div key={index} className={cn("pointer-events-none absolute inset-0 flex items-end pb-16 md:items-center md:pb-0", from > 0 && "invisible opacity-0 motion-reduce:hidden", from > 0 && !WIDE_READY && "[@media(min-aspect-ratio:1/1)]:hidden", className)} ref={(node) => { texts.current[index] = node; }}>
+          <div key={index} className={cn("pointer-events-none absolute inset-0 flex items-end pb-16 md:landscape:items-center md:landscape:pb-0", from > 0 && "invisible opacity-0 motion-reduce:hidden", className)} ref={(node) => { texts.current[index] = node; }}>
             <div className="shell [&_a]:pointer-events-auto">{content}</div>
           </div>
         ))}

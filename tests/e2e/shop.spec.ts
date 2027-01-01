@@ -361,6 +361,41 @@ test.describe("Accueil", () => {
   });
 });
 
+test.describe("Accueil sur ordinateur", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+  test("la goutte perle seule, puis descend à chaque cran de molette", async ({ page }) => {
+    const missing: string[] = [];
+    page.on("response", (response) => { if (response.url().includes("/essence/") && !response.ok()) missing.push(response.url()); });
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    await expect(canvas).toHaveCSS("opacity", "1");
+    const seen = () => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/jpeg", 0.3));
+    /** L’image une fois immobile : deux relevés identiques de suite. */
+    const settled = async () => {
+      let last = "";
+      await expect.poll(async () => { const now = await seen(), same = now === last; last = now; return same; }, { intervals: [400] }).toBe(true);
+      return last;
+    };
+
+    // Sans toucher à rien, l’essence commence à couler.
+    const arrival = await seen();
+    await expect.poll(seen).not.toBe(arrival);
+    await page.waitForTimeout(3000);
+
+    // Puis chaque cran la fait avancer, sans palier, jusqu’à la fin de la section.
+    const pictures = [await settled()];
+    const travel = await page.getByLabel("L’essence de vanille").evaluate((node) => node.clientHeight - node.firstElementChild!.clientHeight);
+    await page.mouse.move(720, 450);
+    for (let notch = 0; notch < 8; notch++) {
+      await page.mouse.wheel(0, travel / 8);
+      pictures.push(await settled());
+    }
+    expect(new Set(pictures).size).toBe(pictures.length);
+    expect(missing).toEqual([]);
+  });
+});
+
 test.describe("Mode sombre", () => {
   test("suit le téléphone, puis garde le choix du client", async ({ page }) => {
     const html = page.locator("html");
