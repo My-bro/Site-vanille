@@ -226,5 +226,18 @@
     ],
     "color": "rgb(162 148 142)",
     "alt": "Peau striée et brillante d'une gousse de vanille, vue de près"
+  },
+  "mains": {
+    "width": 4000,
+    "height": 2312,
+    "widths": [
+      640,
+      960,
+      1440,
+      2160,
+      3840
+    ],
+    "color": "rgb(119 111 78)",
+    "alt": "Deux mains marient une fleur de vanillier avec une fine pointe"
   }
 }
