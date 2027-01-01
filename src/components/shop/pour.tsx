@@ -8,7 +8,7 @@ const FRAMES = 80;
 /** Durée de l'arrivée : l'essence descend seule dans la fente et gonfle, le premier cran de défilement la fait tomber. */
 const INTRO_MS = 2400;
 /** Images décodées gardées autour de l'image affichée. Au-delà, la mémoire d'un téléphone souffre. */
-const WINDOW = 7;
+const WINDOW = { 720: 7, 1080: 7, 1440: 7, 2560: 4 };
 const SETS = {
   telephone: { width: 1080, height: 1920, sizes: [720, 1080], focus: [0.5, 1], intro: 17 },
   ecran: { width: 2560, height: 1440, sizes: [1440, 2560], focus: [0.64, 1], intro: 19 },
@@ -46,12 +46,15 @@ export function Pour({ beats }: { beats: Beat[] }) {
     const blobs = new Map<number, Blob>();
     const bitmaps = new Map<number, ImageBitmap | null>();
     const order = loadingOrder();
-    let set: keyof typeof SETS = "ecran", size = 0, generation = 0;
+    let set: keyof typeof SETS = "ecran", size: keyof typeof WINDOW | 0 = 0, generation = 0, complete = false;
+    /** L'image peinte en ce moment : gardée pour la repeindre si la fenêtre change de taille. */
+    let shown: { bitmap: ImageBitmap; focus: readonly [number, number] } | null = null;
     let abort = new AbortController();
     let started = 0, position = 0, drawn = -1, raf = 0, visible = true, ended = false;
 
+    const room = () => section.offsetHeight - surface.offsetHeight;
     const target = () => {
-      const travel = section.offsetHeight - surface.offsetHeight;
+      const travel = room();
       if (travel <= 0) return 0;
       const top = section.getBoundingClientRect().top - parseFloat(getComputedStyle(surface.parentElement!).top || "0");
       return Math.min(1, Math.max(0, -top / travel));
@@ -69,8 +72,11 @@ export function Pour({ beats }: { beats: Beat[] }) {
       }, () => bitmaps.delete(frame));
     };
 
+    /** Sans défilement à suivre (écran couché trop bas), seules les images de l'arrivée servent. */
     const load = async () => {
-      const signal = abort.signal, queue = [...order];
+      abort.abort(); abort = new AbortController();
+      complete = room() > 0;
+      const signal = abort.signal, queue = order.filter((frame) => !blobs.has(frame) && (complete || frame <= SETS[set].intro));
       const worker = async () => {
         for (let frame = queue.shift(); frame !== undefined; frame = queue.shift()) {
           try {
@@ -88,29 +94,38 @@ export function Pour({ beats }: { beats: Beat[] }) {
     const fit = () => {
       const ratio = Math.min(devicePixelRatio || 1, 3);
       const width = Math.round(surface.offsetWidth * ratio), height = Math.round(surface.offsetHeight * ratio);
-      if (surface.width !== width || surface.height !== height) { surface.width = width; surface.height = height; drawn = -1; }
+      if (surface.width !== width || surface.height !== height) {
+        surface.width = width; surface.height = height;
+        if (shown) paint(shown);
+      }
       const nextSet = matchMedia(WIDE).matches ? "ecran" : "telephone";
       const source = SETS[nextSet];
       const needed = source.width * Math.max(width / source.width, height / source.height);
-      const nextSize = needed > source.sizes[0] * 1.15 ? source.sizes[1] : source.sizes[0];
+      const nextSize = room() > 0 && needed > source.sizes[0] * 1.15 ? source.sizes[1] : source.sizes[0];
       if (nextSet !== set || nextSize > size) {
-        abort.abort(); abort = new AbortController(); generation++;
-        bitmaps.forEach((bitmap) => bitmap?.close()); bitmaps.clear(); blobs.clear();
+        generation++;
+        bitmaps.forEach((bitmap) => { if (bitmap !== shown?.bitmap) bitmap?.close(); }); bitmaps.clear(); blobs.clear();
         set = nextSet; size = nextSize; drawn = -1;
         load();
-      }
+      } else if (!complete && room() > 0) load();
       wake();
     };
 
-    const draw = (frame: number) => {
-      const bitmap = bitmaps.get(frame);
-      if (!bitmap) return false;
+    const paint = ({ bitmap, focus }: NonNullable<typeof shown>) => {
       const scale = Math.max(surface.width / bitmap.width, surface.height / bitmap.height);
       const width = bitmap.width * scale, height = bitmap.height * scale;
       context.imageSmoothingQuality = "high";
-      context.drawImage(bitmap, (surface.width - width) * SETS[set].focus[0], (surface.height - height) * SETS[set].focus[1], width, height);
+      context.drawImage(bitmap, (surface.width - width) * focus[0], (surface.height - height) * focus[1], width, height);
       surface.style.opacity = "1";
-      return true;
+    };
+    const draw = (frame: number) => {
+      const bitmap = bitmaps.get(frame);
+      if (!bitmap) return;
+      // L'image d'une série abandonnée n'est libérée qu'une fois remplacée à l'écran.
+      if (shown && ![...bitmaps.values()].includes(shown.bitmap)) shown.bitmap.close();
+      shown = { bitmap, focus: SETS[set].focus };
+      paint(shown);
+      drawn = frame;
     };
 
     const tick = (now: number) => {
@@ -126,11 +141,13 @@ export function Pour({ beats }: { beats: Beat[] }) {
       // L'image voulue, sinon la plus proche déjà prête.
       let best = -1;
       bitmaps.forEach((bitmap, index) => { if (bitmap && (best < 0 || Math.abs(index - frame) < Math.abs(best - frame))) best = index; });
-      if (best >= 0 && best !== drawn && draw(best)) drawn = best;
+      if (best >= 0 && best !== drawn) draw(best);
 
-      for (const index of [...bitmaps.keys()]) if (Math.abs(index - frame) > WINDOW + 2 && index !== drawn) { bitmaps.get(index)?.close(); bitmaps.delete(index); }
-      for (let offset = 0; offset <= WINDOW; offset++) { decode(frame + offset); decode(frame - offset); }
-      if (!blobs.has(frame)) {
+      // Hors de l'écran, on ne garde que l'image affichée.
+      const reach = visible && size ? WINDOW[size] : -3;
+      for (const index of [...bitmaps.keys()]) if (Math.abs(index - frame) > reach + 2 && index !== drawn && bitmaps.get(index)) { bitmaps.get(index)?.close(); bitmaps.delete(index); }
+      for (let offset = 0; offset <= reach; offset++) { decode(frame + offset); decode(frame - offset); }
+      if (visible && !blobs.has(frame)) {
         let near = -1;
         blobs.forEach((_, index) => { if (near < 0 || Math.abs(index - frame) < Math.abs(near - frame)) near = index; });
         if (near >= 0 && Math.abs(near - frame) < Math.abs(best - frame || Infinity)) decode(near);
@@ -152,7 +169,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
     const wake = () => { if (!raf && !ended) raf = requestAnimationFrame(tick); };
 
     const resize = new ResizeObserver(fit);
-    const sight = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
+    const sight = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
     resize.observe(surface);
     sight.observe(section);
     addEventListener("scroll", wake, { passive: true });
@@ -164,13 +181,14 @@ export function Pour({ beats }: { beats: Beat[] }) {
       sight.disconnect();
       removeEventListener("scroll", wake);
       bitmaps.forEach((bitmap) => bitmap?.close());
+      shown?.bitmap.close();
     };
   }, [beats]);
 
-  // Téléphone couché : le texte dépasse l'écran, on ne fige rien et seule l'arrivée se joue.
+  // Écran couché trop bas (téléphone, petite fenêtre) : rien ne se fige, le bloc suit la hauteur du texte et seule l'arrivée se joue.
   return (
-    <section ref={track} aria-label="L’essence de vanille" className="relative h-[330svh] bg-[#1e120b] text-white motion-reduce:h-auto [@media(max-height:500px)]:h-auto">
-      <div className="sticky top-16 h-[calc(100svh-8rem-env(safe-area-inset-bottom))] min-h-96 overflow-hidden md:h-[calc(100svh-4rem)]">
+    <section ref={track} aria-label="L’essence de vanille" className="relative h-[330svh] bg-[#1e120b] text-white motion-reduce:h-auto [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:h-auto">
+      <div className="sticky top-16 h-[calc(100svh-8rem-env(safe-area-inset-bottom))] min-h-96 overflow-hidden md:h-[calc(100svh-4rem)] [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:static [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:h-auto">
         <picture className="contents [&>source]:hidden">
           <source media={`(prefers-reduced-motion: reduce) and ${WIDE}`} srcSet={url("ecran", 2560, 24)} />
           <source media="(prefers-reduced-motion: reduce)" srcSet={url("telephone", 1080, 24)} />
@@ -181,7 +199,7 @@ export function Pour({ beats }: { beats: Beat[] }) {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/60 to-transparent md:landscape:hidden" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-40 bg-linear-to-t from-[#1e120b] to-transparent md:landscape:block" />
         {beats.map(({ from, className, content }, index) => (
-          <div key={index} className={cn("pointer-events-none absolute inset-0 flex items-end pb-16 md:landscape:items-center md:landscape:pb-0", from > 0 && "invisible opacity-0 motion-reduce:hidden", className)} ref={(node) => { texts.current[index] = node; }}>
+          <div key={index} className={cn("pointer-events-none absolute inset-0 flex items-end pb-16 md:landscape:items-center md:landscape:pb-0", from > 0 ? "invisible opacity-0 motion-reduce:hidden [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:hidden" : "[@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:relative [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:min-h-96 [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:items-center [@media(max-height:640px)_and_(min-aspect-ratio:1/1)]:py-10", className)} ref={(node) => { texts.current[index] = node; }}>
             <div className="shell [&_a]:pointer-events-auto">{content}</div>
           </div>
         ))}
