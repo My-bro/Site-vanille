@@ -45,7 +45,7 @@ export function BuyBox({ product, variants, delivery }: Props) {
               <span className="font-medium">{option.label}</span>
               <span className="text-[15px] tabular-nums">{option.stock === 0 ? "Épuisé" : formatPrice(option.price)}</span>
               {formatPricePerPod(option.price, option.label) && <span className="mt-1.5 text-sm text-muted-foreground tabular-nums">{formatPricePerPod(option.price, option.label)}</span>}
-              <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(option.price, option.weight_g)}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(option.price, option.weight_g, option.label)}</span>
             </label>
           ))}
         </div>

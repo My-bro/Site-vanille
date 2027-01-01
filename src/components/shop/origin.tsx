@@ -26,7 +26,7 @@ export function Origin() {
       <div aria-hidden className="pour-line absolute top-0 left-1/2 h-48 w-0.5 origin-top bg-linear-to-b from-transparent to-[#dba87c] md:left-[56%] md:h-80 md:w-1" />
 
       <div className="relative">
-        <Photo name="mains" sizes="(min-width: 768px) 84vw, 100vw" className="reveal ml-auto aspect-[4/5] w-full object-[52%_50%] sm:aspect-[16/10] md:aspect-[2/1] md:w-[84%]" />
+        <div className="reveal"><Photo name="mains" sizes="(min-width: 768px) 84vw, 100vw" className="ml-auto aspect-[4/5] w-full object-[52%_50%] sm:aspect-[16/10] md:aspect-[2/1] md:w-[84%]" /></div>
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#1e120b] to-transparent" />
       </div>
       <div className="shell relative -mt-20 md:-mt-[clamp(6rem,9vw,10rem)] md:grid md:grid-cols-12 md:items-end md:gap-6">
@@ -54,7 +54,7 @@ export function Origin() {
           <Step>Mois 12</Step>
           <h2 className={`${heading} md:text-[clamp(4rem,8vw,8.5rem)] md:leading-[0.92]`}>Brune, elle sent enfin</h2>
         </div>
-        <Photo name="recolte" sizes="(min-width: 768px) 84vw, 90vw" className="reveal mt-8 aspect-[4/3] w-[90%] md:mt-14 md:aspect-[5/2] md:w-[84%]" />
+        <div className="reveal"><Photo name="recolte" sizes="(min-width: 768px) 84vw, 90vw" className="mt-8 aspect-[4/3] w-[90%] md:mt-14 md:aspect-[5/2] md:w-[84%]" /></div>
         <div className="shell mt-6 md:mt-8 md:flex md:items-start md:justify-end md:gap-12">
           <p className="max-w-md text-lg leading-relaxed text-white/80">Un bain chaud, des nuits sous les couvertures, des matins au soleil. Elle perd son eau, prend sa couleur et s’assouplit.</p>
           <Link href="/vanille-de-madagascar" className="inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap underline underline-offset-4 max-md:mt-3">Voir toute la préparation <ArrowRight className="size-4" /></Link>

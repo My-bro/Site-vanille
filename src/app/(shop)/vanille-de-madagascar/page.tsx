@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import { Breeze } from "@/components/shop/breeze";
 import { Details } from "@/components/shop/details";
 import { Orchid } from "@/components/shop/orchid";
 import { QuickAdd } from "@/components/shop/quick-add";
@@ -32,7 +31,7 @@ export default async function Madagascar() {
   return (
     <>
       <section className="relative isolate flex min-h-[calc(100svh-11rem)] flex-col justify-end overflow-hidden bg-panel text-white">
-        <Breeze name="foret" focus={[0.5, 0.42]} className="absolute inset-0 -z-20" />
+        <Photo name="foret" priority sizes="(min-aspect-ratio: 2/3) 100vw, 67vh" className="absolute inset-0 -z-20 size-full object-[50%_42%]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#1c0f09]/95 via-[#1c0f09]/40 to-[#1c0f09]/10" />
         <div className="shell pt-40 pb-10 md:pb-20">
           <h1 className="title max-w-[12ch] text-[clamp(2.75rem,12.5vw,7rem)]">Elle pousse à l’est de Madagascar</h1>
@@ -61,7 +60,7 @@ export default async function Madagascar() {
                   <div className="flex items-center justify-between gap-6 max-md:col-span-2 max-md:mt-4 md:w-60">
                     <p>
                       <span className="block text-lg tabular-nums">{formatPrice(variant.price)}</span>
-                      <span className="text-sm text-muted-foreground tabular-nums">{variant.label}, {formatPricePerKg(variant.price, variant.weight_g)}</span>
+                      <span className="text-sm text-muted-foreground tabular-nums">{variant.label}, {formatPricePerKg(variant.price, variant.weight_g, variant.label)}</span>
                     </p>
                     <div className="relative z-10">
                       {inStock(product)

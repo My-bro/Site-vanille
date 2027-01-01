@@ -39,7 +39,7 @@ function Spice({ product, frame }: { product: Product; frame: (typeof frames)[nu
       </h3>
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
         <span className="tabular-nums">{formatPrice(variant.price)}</span>
-        <span className="text-sm text-muted-foreground tabular-nums">{variant.label}, {formatPricePerKg(variant.price, variant.weight_g)}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{variant.label}, {formatPricePerKg(variant.price, variant.weight_g, variant.label)}</span>
       </p>
     </article>
   );
@@ -55,7 +55,7 @@ const widthOf = (name = "") => (name.startsWith("media:") ? Number(name.split(":
 const scene = ({ photos: [first, second] }: Product) => (widthOf(second) > widthOf(first) ? second : first) ?? "";
 
 /** Une phrase à la fois pendant que l’essence coule. */
-const line = "title max-w-[11ch] text-[clamp(2.75rem,13vw,4rem)] md:text-[clamp(4rem,7vw,7.5rem)]";
+const line = "title max-w-[11ch] text-[clamp(2.75rem,13vw,4rem)] md:max-w-[8ch] md:text-[clamp(4rem,7vw,7.5rem)]";
 
 export default async function Home() {
   const [products, methods] = await Promise.all([getProducts(), getShippingMethods()]);

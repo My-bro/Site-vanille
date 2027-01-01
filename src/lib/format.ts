@@ -11,9 +11,9 @@ export function formatPricePerPod(price: number, label: string) {
   return count ? `${formatPrice(Math.round(price / count))} la gousse` : "";
 }
 
-/** Prix au kilo, obligatoire pour les denrées vendues au poids. */
-export const formatPricePerKg = (cents: number, grams: number) =>
-  `${euros.format(Math.round((cents / grams) * 1000) / 100)}/kg`;
+/** Prix au kilo, obligatoire pour les denrées vendues au poids. Au litre pour un format en ml ou en cl, dont le « poids » est le volume en ml. */
+export const formatPricePerKg = (cents: number, amount: number, label = "") =>
+  `${euros.format(Math.round((cents / amount) * 1000) / 100)}/${/\d\s?[mc]l\b/i.test(label) ? "l" : "kg"}`;
 
 export const formatWeight = (grams: number) =>
   `${grams.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} g`;

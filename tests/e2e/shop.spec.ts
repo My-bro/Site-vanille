@@ -480,13 +480,22 @@ test.describe("Tenue à l’écran", () => {
 });
 
 test.describe("Page Madagascar", () => {
+  test("une photo en retard monte en fondu, sans surgir", async ({ page }) => {
+    await page.route("**/photos/foret-*", async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
+    await page.goto("/vanille-de-madagascar", { waitUntil: "commit" });
+    const photo = page.getByRole("img", { name: /forêt/i }).first();
+    await expect(photo).toHaveCSS("opacity", "0");
+    await expect.poll(async () => { const opacity = Number(await photo.evaluate((node) => getComputedStyle(node).opacity)); return opacity > 0 && opacity < 1; }, { intervals: [40] }).toBe(true);
+    await expect(photo).toHaveCSS("opacity", "1");
+  });
+
   test("montre les étapes une à une et recadre la bonne gousse", async ({ page }) => {
     await page.goto("/vanille-de-madagascar");
     await expect(page.getByRole("heading", { name: "Plus d’un an pour une gousse" })).toBeVisible();
     const dry = page.getByRole("button", { name: /Échauder, sécher/ });
     await dry.scrollIntoViewIfNeeded();
     await dry.click();
-    await expect(page.getByText(/Trois minutes dans une eau à 65/)).toBeVisible();
+    await expect(page.getByText(/Soleil le matin, ombre/)).toBeVisible();
     const sign = page.getByRole("button", { name: "Elle brille" });
     await sign.scrollIntoViewIfNeeded();
     await sign.click();

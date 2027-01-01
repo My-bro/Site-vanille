@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { House, Leaf, Menu, ShoppingBag, Store, X } from "lucide-react";
+import { House, Menu, ShoppingBag, Store, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { brand } from "@/lib/brand";
@@ -65,7 +65,7 @@ function MobileMenu() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
+    <header className="ios-anchor sticky top-0 z-40 border-b bg-background">
       <div className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center max-md:px-2">
         <MobileMenu />
         <nav className="hidden gap-8 md:flex">
@@ -81,6 +81,15 @@ export function Header() {
   );
 }
 
+/** Madagascar au trait, dans la même grille de 24 que les autres icônes. Contour : Natural Earth, domaine public. */
+function Island({ className, strokeWidth }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={Number(strokeWidth) > 2 ? 1.7 : 1.35} strokeLinejoin="round" aria-hidden className={cn(className, "-my-0.5 size-6.5")}>
+      <path d="M8.4 14.3 8.7 13 7.9 10.2 8.6 8.2 11.5 7.9 13.6 6.1 13.4 4.4 14.7 4.1 15.3 2 17 7.1 16.6 7.9 15.8 7.3 16.1 9.2 12.4 21 9.6 22 8.1 21.1 7 17.1Z" />
+    </svg>
+  );
+}
+
 /** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran. Masquée seulement pendant la commande. */
 export function TabBar() {
   const pathname = usePathname();
@@ -90,10 +99,10 @@ export function TabBar() {
   const items = [
     { href: "/", label: "Accueil", icon: House, active: pathname === "/" },
     { href: "/boutique", label: "Boutique", icon: Store, active: /^\/(boutique|produit)/.test(pathname) },
-    { href: "/vanille-de-madagascar", label: "Madagascar", icon: Leaf, active: pathname === "/vanille-de-madagascar" },
+    { href: "/vanille-de-madagascar", label: "Madagascar", icon: Island, active: pathname === "/vanille-de-madagascar" },
   ];
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex h-(--tab-bar) border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex h-(--tab-bar) ios-anchor border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
       {items.map(({ href, label, icon: Icon, active }) => (
         <Link key={href} href={href} className={tab(active)} aria-current={active ? "page" : undefined}>
           <Icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} />

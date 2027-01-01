@@ -141,9 +141,9 @@ function Bloom() {
     <>
       <picture className="contents [&>source]:hidden">
         <source media={WIDE} srcSet={`${url("ecran", 1440, FRAMES - 1)} 1440w, ${url("ecran", 2560, FRAMES - 1)} 2560w`} sizes="100vw" />
-        <img src={url("telephone", 720, FRAMES - 1)} srcSet={`${url("telephone", 720, FRAMES - 1)} 720w, ${url("telephone", 1080, FRAMES - 1)} 1080w`} sizes="100vw" loading="lazy" alt="Une liane de vanille pousse, puis sa fleur jaune pâle s’ouvre" className="absolute inset-0 size-full object-cover" />
+        <img suppressHydrationWarning src={url("telephone", 720, FRAMES - 1)} srcSet={`${url("telephone", 720, FRAMES - 1)} 720w, ${url("telephone", 1080, FRAMES - 1)} 1080w`} sizes="100vw" loading="lazy" alt="Une liane de vanille pousse, puis sa fleur jaune pâle s’ouvre" className="absolute inset-0 size-full object-cover" />
       </picture>
-      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
+      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0 transition-opacity duration-500" />
     </>
   );
 }

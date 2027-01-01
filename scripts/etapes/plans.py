@@ -1,7 +1,7 @@
-"""Anime les vraies photos des étapes « marier la fleur », « attendre » et « affiner ».
+"""Cadre les vraies photos des étapes « attendre » et « affiner ».
 
-python plans.py <mains|attendre|affiner> <paysage|portrait> <fichier.mp4>   (pip install numpy opencv-python-headless)
-Peu de mouvement, et seulement là où il y en aurait : la main tourne autour de son poignet, l'herbe suit le vent.
+python plans.py <attendre|affiner> <paysage|portrait> <fichier.mp4>   (pip install numpy opencv-python-headless)
+La caméra avance et la lumière passe. La photo n'est jamais déformée. « Marier la fleur » est une vraie vidéo (photos/videos.json).
 """
 import os
 import subprocess
@@ -68,73 +68,13 @@ def sample(mask, X, Y):
     return cv2.remap(mask, X.astype(np.float32), Y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
-def wind(X, Y, t, size):
-    """Trois ondes de tailles différentes, portées par une rafale lente. Déplacement en unités."""
-    a, b = X / size, Y / size
-    gust = 0.55 + 0.3 * np.sin(t * 0.9 - a * 2.1) + 0.15 * np.sin(t * 1.9 - a * 4.3 + b)
-    dx = 0.5 * np.sin(a * 7 + b * 4 - t * 2.0) + 0.3 * np.sin(a * 19 - b * 13 + t * 3.1) + 0.2 * np.sin(a * 41 + b * 37 - t * 4.6)
-    dy = 0.25 * np.sin(a * 9 - b * 7 - t * 2.3) + 0.15 * np.sin(b * 23 + a * 17 + t * 3.7)
-    return dx * gust, dy * gust
-
-
 def warm(image, sat, gain, tint=(0.86, 0.96, 1.06), gamma=1.0):
     grey = image @ np.array([0.11, 0.59, 0.30], np.float32)
     image = grey[..., None] + (image - grey[..., None]) * sat
     return np.clip(image * gain, 0, 1) ** gamma * np.array(tint, np.float32)
 
 
-class Mains(Plan):
-    def prepare(self):
-        # Peau et fleur : ni l'une ni l'autre ne suit le vent.
-        hsv = cv2.cvtColor((self.photo * 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
-        skin = ((hsv[..., 0] < 13) | (hsv[..., 0] > 165)).astype(np.float32) * (hsv[..., 1] > 40)
-        u, v = np.meshgrid(np.linspace(0, 1, self.w), np.linspace(0, 1, self.h))
-        zone = smooth(np.hypot((u - 0.38) / 0.40, (v - 0.68) / 0.34), 0.85, 1.05)
-        body = blur((skin * zone).astype(np.float32), self.w / 110)
-        self.hands = np.clip(blur((body > 0.30).astype(np.float32), self.w / 90) * 1.15, 0, 1).astype(np.float32)
-        flower = smooth(np.hypot((u - 0.47) / 0.19, (v - 0.46) / 0.085), 0.7, 1.15).astype(np.float32)
-        self.still = np.clip(self.hands + flower, 0, 1).astype(np.float32)
-        # La main droite et sa pointe, avec des bords qui se fondent loin dans l'herbe.
-        d = np.minimum(np.hypot((u - 0.57) / 0.15, (v - 0.625) / 0.115), np.hypot((u - 0.49) / 0.035, (v - 0.53) / 0.06))
-        self.right = smooth(d, 0.55, 1.35).astype(np.float32)
-        # Plus sombre loin du geste.
-        self.focus = blur(smooth(np.hypot((u - 0.45) / 0.50, (v - 0.57) / 0.26), 0.35, 1.5).astype(np.float32), 20)
-
-    def motion(self, X, Y, t, p):
-        dx, dy = wind(X, Y, t, self.w * 0.30)
-        free = 1 - sample(self.still, X, Y)
-        # Le geste : la pointe soulève la membrane, attend, revient. Rotation d'un degré autour du poignet.
-        act = ease(np.sin(t * 1.55 - 0.9) * 0.62 + 0.5)
-        turn = np.radians(-1.25 * act + 0.16 * np.sin(t * 5.1)) * sample(self.right, X, Y)
-        px, py = 0.47 * self.w, 0.80 * self.h
-        rx, ry = X - px, Y - py
-        gx = rx * np.cos(turn) - ry * np.sin(turn) + px
-        gy = rx * np.sin(turn) + ry * np.cos(turn) + py
-        # La respiration des deux bras, presque rien.
-        sway = self.w * 0.0011 * (np.sin(t * 1.1) + 0.5 * np.sin(t * 2.3 + 1))
-        amp = self.w * 0.0030
-        return gx + dx * amp * free + sway * (1 - free), gy + dy * amp * free + sway * 0.6 * (1 - free)
-
-    def light(self, image, X, Y, t, p):
-        f = sample(self.focus, X, Y)[..., None]
-        hands = sample(self.hands, X, Y)[..., None]
-        grass = warm(image, 0.50, 0.50, gamma=1.18)
-        near = warm(image, 0.90, 0.90, (0.84, 0.95, 1.04), 1.05)
-        keep = np.clip(hands + f * 0.45 + 0.55 * (sample(self.still, X, Y)[..., None]), 0, 1)
-        return (grass * (1 - keep) + near * keep) * (0.60 + 0.42 * f)
-
-
 class Attendre(Plan):
-    def prepare(self):
-        grey = cv2.cvtColor(self.photo, cv2.COLOR_BGR2GRAY)
-        self.lit = blur(np.clip(grey * 1.6, 0, 1), self.w / 60)
-
-    def motion(self, X, Y, t, p):
-        dx, dy = wind(X, Y, t * 0.8, self.w * 0.55)
-        # Les grappes pendent : elles balancent davantage vers le bas.
-        hang = 0.35 + 0.65 * np.clip(Y / self.h, 0, 1)
-        return X + dx * self.w * 0.0034 * hang, Y + dy * self.w * 0.0024 * hang
-
     def light(self, image, X, Y, t, p):
         # Du matin au soir : une bande de lumière traverse la liane, puis tout se réchauffe.
         u, v = X / self.w, Y / self.h
@@ -155,7 +95,6 @@ class Affiner(Plan):
 
 wide = shape == "paysage"
 PLANS = {
-    "mains": lambda: Mains("unsplash-1763050233345.jpg", 4200 if wide else 3600, SECONDS, (0.445, 0.515, 0.72) if wide else (0.44, 0.545, 0.64), (0.460, 0.502, 0.58) if wide else (0.455, 0.525, 0.52)),
     "attendre": lambda: Attendre(ATTENDRE, 3400, SECONDS, (0.50, 0.46, 0.94) if wide else (0.27, 0.49, 0.44), (0.47, 0.52, 0.80) if wide else (0.32, 0.50, 0.39)),
     "affiner": lambda: Affiner("pexels-14381802.jpg", 3600, SECONDS, (0.50, 0.42, 0.95) if wide else (0.55, 0.45, 0.62), (0.53, 0.38, 0.72) if wide else (0.56, 0.40, 0.50)),
 }

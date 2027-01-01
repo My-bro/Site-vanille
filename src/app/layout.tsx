@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import { brand } from "@/lib/brand";
 import { siteOrigin } from "@/lib/site";
+import { smoothScript } from "@/lib/smooth";
 import "./globals.css";
 
 const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
       <body>
         {/* Avant le premier affichage : le choix enregistré, sinon celui du téléphone. */}
-        <script dangerouslySetInnerHTML={{ __html: theme }} />
+        <script dangerouslySetInnerHTML={{ __html: theme + ";" + smoothScript }} />
         {children}
       </body>
     </html>
