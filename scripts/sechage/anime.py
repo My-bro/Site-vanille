@@ -40,7 +40,7 @@ def pod_photo():
     big = g.noise(peau, 1.3, 5, (1, 1, .35)); spots = g.noise(peau, 5, 9, (1, 1, .5)); fibre = g.noise(peau, 10, 9, (1, 1, .07)); fine = g.noise(peau, 95, 8, (1, 1, .30))
     shift = g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", spots, .5), .62), g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", fibre, .5), .40), g.math("MULTIPLY", g.math("SUBTRACT", big, .5), .45))), g.range(sec, 0, .2, .30, 1))
     age = g.math("ADD", g.math("ADD", sec, shift), own, True)
-    colour = g.ramp(age, [(0, "36480f"), (.07, "4a5717"), (.16, "656821"), (.27, "7c6a28"), (.38, "67461c"), (.52, "55290f"), (.72, "371b0e"), (1, "1b0d08")])
+    colour = g.ramp(age, [(0, "36480f"), (.07, "4a5717"), (.16, "656821"), (.27, "7c6a28"), (.38, "67461c"), (.52, "55290f"), (.72, "32170c"), (1, "150905")])
     scab = g.math("MULTIPLY", g.range(g.noise(peau, 15, 5, (1, 1, .8)), .63, .69, 0, .75), g.range(sec, 0, .8, .8, .25))
     colour = g.new("MixRGB", {"Fac": scab, "Color1": colour, "Color2": (*srgb("3e2a17"), 1)}).outputs[0]
     young = g.range(sec, 0, .35, 1, 0)
@@ -55,7 +55,7 @@ def pod_photo():
     h = g.math("ADD", g.math("MULTIPLY", fibre, 1.0), g.math("ADD", g.math("MULTIPLY", fine, .45), g.math("MULTIPLY", spots, .35)))
     bump = g.new("Bump", {"Height": h, "Distance": .05, "Strength": g.range(sec, .05, .8, .22, .85)})
     rough = g.math("ADD", g.range(sec, .1, .9, .42, .36), g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", spots, .5), .7), g.math("MULTIPLY", dust, 1.1)))
-    g.plug(g.bsdf, {"Base Color": hsv.outputs["Color"], "Normal": bump.outputs["Normal"], "Roughness": g.math("MAXIMUM", rough, .30), "IOR": 1.45, "Coat Weight": g.math("MULTIPLY", g.range(sec, .25, .6, .06, .30), g.range(big, .35, .65, .45, 1)), "Coat Roughness": g.range(spots, .3, .7, .20, .36), "Coat IOR": 1.40, "Coat Tint": (1, .88, .74, 1), "Specular Tint": (1, .88, .76, 1), "Specular IOR Level": g.range(sec, .2, 1, .40, .22),
+    g.plug(g.bsdf, {"Base Color": hsv.outputs["Color"], "Normal": bump.outputs["Normal"], "Roughness": g.math("MAXIMUM", rough, .30), "IOR": 1.45, "Coat Weight": g.math("MULTIPLY", g.range(sec, .25, .8, .06, .62), g.range(big, .35, .65, .45, 1)), "Coat Roughness": g.range(spots, .3, .7, .13, .27), "Coat IOR": 1.40, "Coat Tint": (1, .88, .74, 1), "Specular Tint": (1, .88, .76, 1), "Specular IOR Level": g.range(sec, .2, 1, .40, .09),
                     "Subsurface Weight": g.range(sec, 0, .6, .30, .03), "Subsurface Radius": (.9, 1.0, .25), "Subsurface Scale": .12})
     return g.mat
 
@@ -181,6 +181,7 @@ scene.render.resolution_x, scene.render.resolution_y = RX, RY; scene.view_settin
 scene.render.image_settings.file_format = "PNG"; scene.render.image_settings.color_depth = "16"; scene.render.use_persistent_data = True
 import time
 for f in FRAMES:
+    if os.path.exists(f"{OUT}/{f:03d}.png"): continue   # reprise après un arrêt
     t0 = time.time(); pose_all(f); t1 = time.time()
     az = math.radians(mix(108, 128, f / (TOTAL - 1))); d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
     so.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); sky.sun_rotation = math.pi / 2 - az

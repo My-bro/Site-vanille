@@ -1,7 +1,7 @@
 """Développement de l'image comme une photo : halo, franges, grain, vignettage, léger flou d'optique."""
 import sys, numpy as np
 from PIL import Image
-im = Image.open(sys.argv[1]).convert("RGB"); W, H = im.size; a = np.asarray(im, np.float32) / 255; rng = np.random.default_rng(5); k = W / 1920
+im = Image.open(sys.argv[1]).convert("RGB"); W, H = im.size; a = np.asarray(im, np.float32) / 255; rng = np.random.default_rng(int("".join(c for c in sys.argv[1].replace("\\", "/").split("/")[-1] if c.isdigit()) or 5)); k = W / 1920
 def blur(x, r):
     fy, fx = np.fft.fftfreq(H)[:, None, None], np.fft.rfftfreq(W)[None, :, None]
     return np.fft.irfft2(np.fft.rfft2(x, axes=(0, 1)) * np.exp(-2 * (np.pi * r) ** 2 * (fx ** 2 + fy ** 2)), (H, W), axes=(0, 1)).astype(np.float32)
