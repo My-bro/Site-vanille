@@ -11,7 +11,7 @@ export function Orchid() {
       <h2 id="orchidee" className="title px-5 pt-20 leading-[0.95] tracking-[-0.045em] md:px-[3vw] md:pt-24">
         <span className={line}>D’abord,</span> <span className={`${line} pt-3 text-right md:pt-6`}>une orchidée</span>
       </h2>
-      <p className="relative px-5 pb-10 text-lg leading-relaxed md:max-w-xl md:px-[3vw] md:pb-16 md:text-xl md:leading-relaxed">Une liane qui grimpe à l’ombre des arbres. Chaque fleur s’ouvre un seul matin, puis tombe si personne ne l’a fécondée.</p>
+      <p className="relative px-5 pb-10 text-lg leading-relaxed md:max-w-xl md:px-[3vw] md:pb-16 md:text-xl md:leading-relaxed">Venue du Mexique, elle arrive sur l’île au XIXe siècle. Ici, aucun insecte ne la féconde : chaque fleur est mariée à la main, le seul matin où elle s’ouvre.</p>
     </section>
   );
 }

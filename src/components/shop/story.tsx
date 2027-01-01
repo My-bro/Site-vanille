@@ -20,7 +20,7 @@ const EARLY = 0.45;
 const startOf = (index: number) => (index ? index * STEP + 0.02 : 0);
 
 /** À augmenter à chaque nouveau montage. */
-const VERSION = 2;
+const VERSION = 3;
 const WIDE = "(min-width: 768px)";
 const shapeNow = () => (matchMedia(WIDE).matches ? "paysage" : "portrait");
 

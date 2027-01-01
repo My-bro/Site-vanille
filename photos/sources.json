@@ -282,5 +282,41 @@
       "saturation": 0.68,
       "warmth": 0.05
     }
+  },
+  "rizieres": {
+    "title": "Repiquage du riz, Madagascar",
+    "page": "https://www.pexels.com/photo/35174688/",
+    "file": "https://images.pexels.com/photos/35174688/pexels-photo-35174688.jpeg",
+    "original": "pexels-35174688.jpg",
+    "author": "Roberto Castano",
+    "licence": "Licence Pexels",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "alt": "Repiquage du riz au pied des montagnes, à Madagascar",
+    "grade": {
+      "warmth": 0.03,
+      "brightness": 0.95,
+      "saturation": 0.92
+    }
+  },
+  "pirogue": {
+    "title": "Pirogue, Analanjirofo, nord-est de Madagascar",
+    "page": "https://www.pexels.com/photo/33830623/",
+    "file": "https://images.pexels.com/photos/33830623/pexels-photo-33830623.jpeg",
+    "original": "pexels-33830623.jpg",
+    "author": "Loyola Alberthola",
+    "licence": "Licence Pexels",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "alt": "Une pirogue sur l’eau calme, au nord-est de Madagascar",
+    "grade": {
+      "warmth": 0.05,
+      "brightness": 0.9,
+      "saturation": 0.9
+    },
+    "crop": [
+      0,
+      0.3,
+      1,
+      0.7
+    ]
   }
 }
