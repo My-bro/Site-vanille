@@ -53,7 +53,7 @@ try {
   if (!hasBucket) {
     // R2 s'active une fois dans le tableau de bord. La boutique marche sans, hors envoi de photos.
     console.log("::warning::R2 n'est pas activé sur ce compte Cloudflare : l'envoi de photos depuis l'admin restera coupé.");
-    const without = config.replace(/^\s*"r2_buckets":.*\n/m, "");
+    const without = config.replace(/^\s*"r2_buckets":.*\r?\n/m, "");
     if (without === config) throw new Error(`La ligne r2_buckets est introuvable dans ${CONFIG}.`);
     config = without;
   }
