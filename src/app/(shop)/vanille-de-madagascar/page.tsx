@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Photo } from "@/components/photo";
 import { Details } from "@/components/shop/details";
+import { Chapter } from "@/components/shop/chapter";
 import { Orchid } from "@/components/shop/orchid";
 import { QuickAdd } from "@/components/shop/quick-add";
+import { Sava } from "@/components/shop/sava";
 import { Signs } from "@/components/shop/signs";
 import { Button } from "@/components/ui/button";
 import { defaultVariant, fromPrice, getProducts, inStock } from "@/lib/catalog";
@@ -11,8 +13,8 @@ import { formatPrice, formatPricePerKg } from "@/lib/format";
 import { photoUrl } from "@/lib/photo-url";
 
 export const metadata: Metadata = {
-  title: "La vanille de Madagascar, de la fleur au tube",
-  description: "Fleur mariée à la main, échaudage, séchage, affinage : comment naît une gousse de vanille Bourbon, et comment reconnaître une bonne gousse.",
+  title: "Madagascar, l’île de la vanille",
+  description: "La Sava, les alizés, l’orchidée fécondée à la main : d’où vient la vanille Bourbon, et comment reconnaître une bonne gousse.",
   alternates: { canonical: "/vanille-de-madagascar" },
   openGraph: { images: [photoUrl("gousses-hero")] },
 };
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 const faq = [
   { title: "Pourquoi « Bourbon » ?", content: "C’est l’ancien nom de La Réunion, d’où la culture est partie au XIXe siècle. Aujourd’hui le mot désigne la vanille de l’océan Indien : Madagascar, La Réunion, les Comores." },
   { title: "Combien de temps se garde une gousse ?", content: "Plus d’un an dans un tube fermé, à l’abri de la lumière et à température ambiante. Le réfrigérateur la dessèche et favorise la moisissure." },
-  { title: "De petits cristaux blancs sont apparus", content: "C’est probablement du givre : de la vanilline qui cristallise en surface, signe d’une gousse riche. Il brille à la lumière. Un dépôt mat, duveteux ou qui sent le renfermé est de la moisissure : écrivez-nous." },
+  { title: "De petits cristaux blancs sont apparus", content: "C’est probablement du givre : de la vanilline qui cristallise en surface, signe d’une gousse riche. Il brille à la lumière. Un dépôt mat, duveteux ou qui sent le renfermé est de la moisissure : écrivez-nous." },
   { title: "Peut-on réutiliser une gousse ?", content: "Oui. Rincez-la, séchez-la, puis glissez-la dans un bocal de sucre ou mixez-la en poudre." },
 ];
 
@@ -30,16 +32,26 @@ export default async function Madagascar() {
   return (
     <>
       <section className="relative isolate flex min-h-[max(31rem,calc(var(--screen)-6.3rem))] flex-col justify-end overflow-hidden bg-[#1e120b] text-white">
-        <Photo name="foret" priority sizes="(min-aspect-ratio: 2/3) 100vw, 67vh" className="absolute inset-0 -z-20 size-full object-[50%_42%]" />
+        <Photo name="rizieres" priority sizes="(min-aspect-ratio: 2/3) 100vw, 67vh" className="absolute inset-0 -z-20 size-full object-[38%_50%] max-md:object-[86%_50%]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#1e120b] via-[#1e120b]/45 to-[#1e120b]/10" />
         <div className="shell pt-40 pb-10 md:pb-20">
-          <h1 className="title max-w-[12ch] text-[clamp(2.75rem,12.5vw,7rem)]">Elle pousse à l’est de Madagascar</h1>
-          <p className="mt-4 max-w-lg text-lg text-white/85">Forêt humide, chaleur, pluie : la côte est réunit tout ce que demande cette orchidée.</p>
+          <h1 className="title max-w-[12ch] text-[clamp(2.75rem,12.5vw,7rem)]">Madagascar, l’île de la vanille</h1>
+          <p className="mt-4 max-w-lg text-lg text-white/85">Elle en est le premier producteur au monde. Sa vanille vient surtout d’un coin de côte, au nord-est.</p>
           <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90"><a href="#choisir">Voir les gousses{from && `, dès ${from}`}</a></Button>
         </div>
       </section>
 
+      <Sava />
+
+      <Chapter photo="pirogue" position="object-[52%_50%] max-md:h-[78%]" title="L’océan lui envoie la pluie">
+        Chargés d’eau, les alizés arrosent la côte est toute l’année. Il y fait chaud et humide : l’orchidée ne demande rien d’autre. Entre décembre et avril, un cyclone peut tout emporter.
+      </Chapter>
+
       <Orchid />
+
+      <Chapter photo="gousses-vertes" title="Parfois signée, encore verte" right>
+        Une gousse mûrit neuf mois sur la liane, le temps d’attirer les voleurs. Certains planteurs piquent donc leur marque dans la peau verte.
+      </Chapter>
 
       <Signs />
 

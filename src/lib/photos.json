@@ -239,5 +239,31 @@
     ],
     "color": "rgb(119 111 78)",
     "alt": "Deux mains marient une fleur de vanillier avec une fine pointe"
+  },
+  "rizieres": {
+    "width": 5456,
+    "height": 3632,
+    "widths": [
+      640,
+      960,
+      1440,
+      2160,
+      3840
+    ],
+    "color": "rgb(96 102 83)",
+    "alt": "Repiquage du riz au pied des montagnes, à Madagascar"
+  },
+  "pirogue": {
+    "width": 5655,
+    "height": 2639,
+    "widths": [
+      640,
+      960,
+      1440,
+      2160,
+      3840
+    ],
+    "color": "rgb(170 172 165)",
+    "alt": "Une pirogue sur l’eau calme, au nord-est de Madagascar"
   }
 }

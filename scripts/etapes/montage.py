@@ -1,7 +1,7 @@
 """Assemble la boucle des étapes, sans raccord visible.
 
-python montage.py <paysage|portrait> <dossier des plans> <images du séchage> <public/etapes> [public/floraison]
-Plans attendus : mains, attendre et affiner en -paysage.mp4 et -portrait.mp4 (plans.py), séchage en PNG (scripts/sechage).
+python montage.py <paysage|portrait> <dossier des plans> <film du séchage.mp4> <public/etapes> [public/floraison]
+Plans attendus : mains, attendre et affiner en -paysage.mp4 et -portrait.mp4 (plans.py), séchage en film à 60 images/s (claude/sechage-essais).
 Avec un dossier de floraison (80 images par format, comme public/essence), les gousses 3D remplacent le plan « attendre ».
 """
 import glob
@@ -43,6 +43,16 @@ class Video:
         return self.last.astype(np.float32) / 255
 
 
+class Sped:
+    """Un film lu à une autre vitesse. La dernière image reste à l'écran."""
+
+    def __init__(self, path, step):
+        self.video, self.step = Video(path), step
+
+    def __call__(self, i):
+        return cover(self.video(round(i * self.step)))
+
+
 class Images:
     """Images tenues, comme en stop motion. La dernière reste à l'écran."""
 
@@ -61,7 +71,7 @@ class Images:
 
 
 growing = Images(sorted(glob.glob(f"{bloom}/{'ecran-2560' if shape == 'paysage' else 'telephone-1080'}/*.webp"))[40:], 5) if bloom else Video(f"{plans}/attendre-{shape}.mp4")
-clips = [Video(f"{plans}/mains-{shape}.mp4"), growing, Images(sorted(glob.glob(f"{drying}/*.png")), 9.6), Video(f"{plans}/affiner-{shape}.mp4")]
+clips = [Video(f"{plans}/mains-{shape}.mp4"), growing, Sped(drying, 1.4), Video(f"{plans}/affiner-{shape}.mp4")]
 u, v = np.meshgrid(np.linspace(0, 1, W, dtype=np.float32), np.linspace(0, 1, H, dtype=np.float32))
 rng = np.random.default_rng(1)
 

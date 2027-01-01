@@ -492,9 +492,9 @@ test.describe("Tenue à l’écran", () => {
 
 test.describe("Page Madagascar", () => {
   test("une photo en retard monte en fondu, sans surgir", async ({ page }) => {
-    await page.route("**/photos/foret-*", async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
+    await page.route("**/photos/rizieres-*", async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); });
     await page.goto("/vanille-de-madagascar", { waitUntil: "commit" });
-    const photo = page.getByRole("img", { name: /forêt/i }).first();
+    const photo = page.getByRole("img", { name: /riz au pied/i }).first();
     await expect(photo).toHaveCSS("opacity", "0");
     await expect.poll(async () => { const opacity = Number(await photo.evaluate((node) => getComputedStyle(node).opacity)); return opacity > 0 && opacity < 1; }, { intervals: [40] }).toBe(true);
     await expect(photo).toHaveCSS("opacity", "1");
@@ -506,7 +506,7 @@ test.describe("Page Madagascar", () => {
       document.addEventListener = () => { Reflect.deleteProperty(document, "addEventListener"); throw new Error("absent"); };
     });
     await page.goto("/vanille-de-madagascar");
-    await expect(page.getByRole("img", { name: /forêt/i }).first()).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("img", { name: /riz au pied/i }).first()).toHaveCSS("opacity", "1");
   });
 
   test("montre les étapes une à une sur l’accueil", async ({ page }) => {

@@ -27,8 +27,10 @@ export const smoothScript = `(function () {
       return ahead = new IntersectionObserver(function (entries, observer) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          entry.target.loading = "eager";
           observer.unobserve(entry.target);
+          // Dans une rangée qui glisse, toutes les photos arrivent ensemble : la suivante est prête avant le geste.
+          var rail = entry.target.closest(".rail");
+          (rail ? rail.querySelectorAll("img") : [entry.target]).forEach(function (image) { image.loading = "eager"; });
         });
       }, { root: frame, rootMargin: "200% 50%" });
     };

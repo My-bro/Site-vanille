@@ -83,6 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
     page.addEventListener("touchstart", hold, { passive: true });
     page.addEventListener("touchend", release, { passive: true });
     page.addEventListener("touchcancel", release, { passive: true });
+    if (page.scrollTop) wait();
     return () => {
       clearTimeout(timer);
       page.removeEventListener("scroll", wait);
