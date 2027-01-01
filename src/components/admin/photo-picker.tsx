@@ -51,8 +51,8 @@ export function PhotoPicker({ initial, max }: { initial: string[]; max: number }
           <div key={photo} className="relative">
             <input type="hidden" name="photos" value={photo} />
             <Photo name={photo} alt={`Photo ${index + 1}`} sizes="160px" className="aspect-[4/5] w-full rounded-md" />
-            <button type="button" aria-label={`Retirer la photo ${index + 1}`} onClick={() => setPhotos(photos.filter((name) => name !== photo))} className="absolute top-1 right-1 grid size-11 place-items-center rounded-md bg-white"><X className="size-4" /></button>
-            {index > 0 && <button type="button" aria-label={`Avancer la photo ${index + 1}`} onClick={() => setPhotos(photos.toSpliced(index - 1, 2, photo, photos[index - 1]))} className="absolute bottom-1 left-1 grid size-11 place-items-center rounded-md bg-white"><ArrowLeft className="size-4" /></button>}
+            <button type="button" aria-label={`Retirer la photo ${index + 1}`} onClick={() => setPhotos(photos.filter((name) => name !== photo))} className="absolute top-1 right-1 grid size-11 place-items-center rounded-md bg-white text-ink"><X className="size-4" /></button>
+            {index > 0 && <button type="button" aria-label={`Avancer la photo ${index + 1}`} onClick={() => setPhotos(photos.toSpliced(index - 1, 2, photo, photos[index - 1]))} className="absolute bottom-1 left-1 grid size-11 place-items-center rounded-md bg-white text-ink"><ArrowLeft className="size-4" /></button>}
           </div>
         ))}
         {(photos.length < max || max === 1) && (

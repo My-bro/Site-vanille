@@ -334,6 +334,31 @@ test.describe("Service client", () => {
   });
 });
 
+test.describe("Mode sombre", () => {
+  test("suit le téléphone, puis garde le choix du client", async ({ page }) => {
+    const html = page.locator("html");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await expect(html).toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Changer de thème" }).first().click();
+    await expect(html).not.toHaveClass(/dark/);
+    await page.goto("/boutique");
+    await expect(html).not.toHaveClass(/dark/);
+  });
+});
+
+test.describe("Fiche produit", () => {
+  test("agrandit une photo et montre la gousse à l’échelle", async ({ page }) => {
+    await page.goto("/produit/gousses-gourmet");
+    await expect(page.getByRole("img", { name: /Gousse de 16 à 18 cm/ })).toBeVisible();
+    await page.getByRole("button", { name: /Agrandir la photo/ }).first().click();
+    await page.getByRole("button", { name: "Voir de plus près" }).click();
+    await expect(page.getByRole("button", { name: "Revenir à la photo entière" })).toBeVisible();
+    await page.getByRole("button", { name: "Fermer" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
 test.describe("Tenue à l’écran", () => {
   const shop = ["/", "/boutique", "/boutique?rayon=epices", "/produit/gousses-gourmet", "/produit/feve-tonka", "/vanille-de-madagascar", "/c/lea-cuisine", "/commande", "/suivi", "/retractation", "/livraison", "/conditions", "/mentions-legales", "/confidentialite", "/credits"];
   const admin = ["/admin", "/admin/commandes?etat=toutes", "/admin/commandes/2", "/admin/produits", "/admin/produits/1", "/admin/createurs", "/admin/createurs/1", "/admin/plus", "/admin/plus/livraison", "/admin/plus/paiement", "/admin/plus/messages", "/admin/plus/notifications", "/admin/plus/clients"];

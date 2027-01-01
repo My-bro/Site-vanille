@@ -70,7 +70,7 @@ export function CartDrawer({ freeFrom }: { freeFrom: number | null }) {
     <Drawer open={open} onOpenChange={setCartOpen} direction={desktop ? "right" : "bottom"}>
       <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=right]:sm:max-w-md">
         <div className="flex items-center justify-between py-2 pr-2 pl-5">
-          <DrawerTitle className="title text-2xl">Votre panier</DrawerTitle>
+          <DrawerTitle className="title text-2xl font-light">Votre panier</DrawerTitle>
           <DrawerDescription className="sr-only">Articles choisis et total avant livraison</DrawerDescription>
           <Button variant="ghost" size="icon" aria-label="Fermer le panier" onClick={() => setCartOpen(false)}><X className="size-5" /></Button>
         </div>

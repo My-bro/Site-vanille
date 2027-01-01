@@ -5,6 +5,12 @@ const dateTime = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "shor
 
 export const formatPrice = (cents: number) => euros.format(cents / 100);
 
+/** Prix d’une gousse, lu dans le nom du format : « Tube de 3 gousses ». Vide pour les autres formats. */
+export function formatPricePerPod(price: number, label: string) {
+  const count = Number(label.match(/(\d+) gousses/)?.[1]);
+  return count ? `${formatPrice(Math.round(price / count))} la gousse` : "";
+}
+
 /** Prix au kilo, obligatoire pour les denrées vendues au poids. */
 export const formatPricePerKg = (cents: number, grams: number) =>
   `${euros.format(Math.round((cents / grams) * 1000) / 100)}/kg`;

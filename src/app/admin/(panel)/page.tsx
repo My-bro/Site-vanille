@@ -16,7 +16,7 @@ export default async function Dashboard() {
   const figures = [["30 jours", formatPrice(total)], ["Commandes", String(orders)], ["Panier moyen", orders ? formatPrice(Math.round(total / orders)) : "–"]];
   return (
     <Page title="Accueil" action={<Link href="/" target="_blank" className="flex min-h-11 items-center gap-1.5 font-medium">Boutique <ExternalLink className="size-4" /></Link>}>
-      {todo > 0 && <Link href="/admin/commandes?etat=a-traiter" className="mb-4 flex min-h-14 items-center justify-between rounded-lg bg-brown px-4 font-semibold text-white"><span>{todo} commande{todo > 1 ? "s" : ""} à préparer</span><span aria-hidden>→</span></Link>}
+      {todo > 0 && <Link href="/admin/commandes?etat=a-traiter" className="mb-4 flex min-h-14 items-center justify-between rounded-lg bg-brown px-4 font-semibold text-brown-foreground"><span>{todo} commande{todo > 1 ? "s" : ""} à préparer</span><span aria-hidden>→</span></Link>}
       <dl className="mb-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border bg-border">
         {figures.map(([label, value]) => <div key={label} className="bg-background p-3 md:p-4"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums md:text-2xl">{value}</dd></div>)}
       </dl>

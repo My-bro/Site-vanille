@@ -19,12 +19,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const theme = `(function(){var c;try{c=localStorage.getItem("theme")}catch(e){}if(c?c==="dark":matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#2a1a11"}})()`;
+
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${body.variable} ${title.variable}`}>
-      <body>{children}</body>
+    <html lang="fr" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
+      <body>
+        {/* Avant le premier affichage : le choix enregistré, sinon celui du téléphone. */}
+        <script dangerouslySetInnerHTML={{ __html: theme }} />
+        {children}
+      </body>
     </html>
   );
 }

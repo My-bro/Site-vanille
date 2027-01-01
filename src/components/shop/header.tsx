@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { House, Leaf, Menu, ShoppingBag, Store, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { brand } from "@/lib/brand";
 import { setCartOpen, useCart } from "@/lib/cart";
@@ -22,7 +23,7 @@ function CartButton({ className }: { className?: string }) {
   return (
     <button type="button" className={cn("relative grid size-11 place-items-center", className)} aria-label={count ? `Panier, ${count} article${count > 1 ? "s" : ""}` : "Panier"} onClick={() => setCartOpen(true)}>
       <ShoppingBag className="size-5.5" strokeWidth={1.75} />
-      {count > 0 && <span key={count} className="pop absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-white tabular-nums">{count}</span>}
+      {count > 0 && <span key={count} className="pop absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-brown-foreground tabular-nums">{count}</span>}
     </button>
   );
 }
@@ -52,6 +53,7 @@ function MobileMenu() {
           <Link href="/boutique" className={row}>Toute la boutique</Link>
           {links.map((link) => <Link key={link.href} href={link.href} className={row}>{link.label}</Link>)}
           <div className="mt-auto grid gap-1 pt-8 pb-safe text-muted-foreground">
+            <ThemeToggle label className="justify-start" />
             <Link href="/suivi" className="flex min-h-11 items-center">Suivre ma commande</Link>
             <Link href="/livraison" className="flex min-h-11 items-center">Livraison et retours</Link>
           </div>
@@ -70,7 +72,10 @@ export function Header() {
           {links.map((link) => <Link key={link.href} href={link.href} className="py-3 font-medium underline-offset-8 hover:underline">{link.label}</Link>)}
         </nav>
         <Wordmark />
-        <CartButton className="justify-self-end" />
+        <div className="flex justify-self-end">
+          <ThemeToggle className="max-[359px]:hidden" />
+          <CartButton />
+        </div>
       </div>
     </header>
   );
@@ -98,7 +103,7 @@ export function TabBar() {
       <button type="button" className={tab(false)} onClick={() => setCartOpen(true)}>
         <span className="relative">
           <ShoppingBag className="size-5.5" strokeWidth={1.75} />
-          {count > 0 && <span key={count} className="pop absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-white tabular-nums">{count}</span>}
+          {count > 0 && <span key={count} className="pop absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-brown-foreground tabular-nums">{count}</span>}
         </span>
         Panier
       </button>

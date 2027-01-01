@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { requestStockAlert } from "@/app/actions/shop";
 import type { Variant } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
-import { formatPrice, formatPricePerKg, formatWeight } from "@/lib/format";
+import { formatPrice, formatPricePerKg, formatPricePerPod, formatWeight } from "@/lib/format";
 import { MAX_QUANTITY } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { QuantityStepper } from "./cart-drawer";
@@ -20,7 +20,7 @@ function StockAlert({ variant }: { variant: Variant }) {
     <form action={action} className="grid gap-3 rounded-lg bg-secondary p-4" noValidate>
       <p className="font-semibold">{variant.label} est épuisé. Laissez votre e-mail, nous vous prévenons à son retour.</p>
       <input type="hidden" name="variantId" value={variant.id} />
-      <Field label="Votre e-mail" name="email" type="email" inputMode="email" autoComplete="email" required error={state.message || undefined} className="[&_input]:bg-white" />
+      <Field label="Votre e-mail" name="email" type="email" inputMode="email" autoComplete="email" required error={state.message || undefined} className="[&_input]:bg-background" />
       <Button size="lg" disabled={pending}>{pending ? "Envoi…" : "Me prévenir"}</Button>
     </form>
   );
@@ -37,13 +37,14 @@ export function BuyBox({ product, variants, delivery }: Props) {
   return (
     <>
       <fieldset>
-        <legend className="mb-2 font-semibold">Format</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <legend className="mb-2 font-medium">Format</legend>
+        <div className={cn("grid grid-cols-2 gap-2", variants.length === 3 && "lg:grid-cols-3")}>
           {variants.map((option) => (
-            <label key={option.id} className={cn("grid cursor-pointer gap-0.5 rounded-lg border p-3.5 has-focus-visible:outline-2 has-focus-visible:outline-ring", option.id === selected ? "border-foreground bg-secondary ring-1 ring-foreground" : "border-input", option.stock === 0 && "text-muted-foreground")}>
+            <label key={option.id} className={cn("grid cursor-pointer content-start gap-0.5 rounded-lg border p-3.5 has-focus-visible:outline-2 has-focus-visible:outline-ring", option.id === selected ? "border-foreground bg-secondary ring-1 ring-foreground" : "border-input", option.stock === 0 && "text-muted-foreground")}>
               <input type="radio" name="variant" className="sr-only" checked={option.id === selected} onChange={() => { setSelected(option.id); setQuantity(1); }} />
-              <span className="font-semibold">{option.label}</span>
+              <span className="font-medium">{option.label}</span>
               <span className="text-[15px] tabular-nums">{option.stock === 0 ? "Épuisé" : formatPrice(option.price)}</span>
+              {formatPricePerPod(option.price, option.label) && <span className="mt-1.5 text-sm text-muted-foreground tabular-nums">{formatPricePerPod(option.price, option.label)}</span>}
               <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(option.price, option.weight_g)}</span>
             </label>
           ))}

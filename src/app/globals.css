@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Écran assez haut pour figer une étape entière. */
+@custom-variant tall (@media (min-height: 36rem));
 
 :root {
   --background: #ffffff;
@@ -24,7 +26,50 @@
   --ring: #8a5230;
   --brown: #8a5230;
   --success: #3f6b3a;
+  --brown-foreground: #ffffff;
+  /* Aplats bruns portant du texte blanc, dans les deux thèmes. */
+  --panel: #2b1810;
+  /* Texte posé sur une étiquette blanche, toujours foncé. */
+  --ink: #2b1810;
+  --pod: #2b1810;
+  /* Le fond brunit avec la gousse, d'un chapitre à l'autre. */
+  --stage-1: #f6f1ec;
+  --stage-2: #e6d5c5;
+  --stage-3: #2b1810;
+  --stage-3-foreground: #ffffff;
+  color-scheme: light;
   --radius: 0.125rem;
+}
+
+/* Mode sombre : du marron, du cacao au café, jamais de gris ni de noir pur. */
+.dark {
+  --background: #2a1a11;
+  --foreground: #f5ebe2;
+  --card: #38241a;
+  --card-foreground: #f5ebe2;
+  --popover: #38241a;
+  --popover-foreground: #f5ebe2;
+  --primary: #f5ebe2;
+  --primary-foreground: #2a1a11;
+  --secondary: #38241a;
+  --secondary-foreground: #f5ebe2;
+  --muted: #38241a;
+  --muted-foreground: #ceb5a3;
+  --accent: #4a3022;
+  --accent-foreground: #f5ebe2;
+  --destructive: #f0937f;
+  --border: #553a2a;
+  --input: #9a7b67;
+  --ring: #dba87c;
+  --brown: #dba87c;
+  --brown-foreground: #1e120b;
+  --success: #a3c99c;
+  --panel: #1e120b;
+  --pod: #b98258;
+  --stage-1: #4a3022;
+  --stage-2: #38241a;
+  --stage-3: #1e120b;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -50,6 +95,14 @@
   --color-ring: var(--ring);
   --color-brown: var(--brown);
   --color-success: var(--success);
+  --color-brown-foreground: var(--brown-foreground);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-pod: var(--pod);
+  --color-stage-1: var(--stage-1);
+  --color-stage-2: var(--stage-2);
+  --color-stage-3: var(--stage-3);
+  --color-stage-3-foreground: var(--stage-3-foreground);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -92,7 +145,7 @@
   }
   ::selection {
     background: var(--brown);
-    color: #ffffff;
+    color: var(--brown-foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -152,6 +205,11 @@
       animation-timeline: view();
       animation-range: cover;
     }
+    .thread {
+      animation: grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
     .rail-progress {
       animation: grow linear both;
       animation-timeline: --rail;
@@ -181,6 +239,11 @@
   }
   to {
     transform: scale(1.12) translate3d(0, 3%, 0);
+  }
+}
+@keyframes grow-in {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes grow {

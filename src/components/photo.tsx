@@ -35,7 +35,7 @@ export function Photo({ name, alt, sizes, className, priority }: Props) {
         width={width}
         height={height}
         alt={alt ?? ""}
-        className={cn("bg-secondary object-cover", className)}
+        className={cn("bg-secondary object-cover dark:brightness-90", className)}
         {...loading}
       />
     );
@@ -56,7 +56,7 @@ export function Photo({ name, alt, sizes, className, priority }: Props) {
         height={photo.height}
         alt={alt ?? photo.alt}
         style={{ backgroundColor: photo.color }}
-        className={cn("object-cover", className)}
+        className={cn("object-cover dark:brightness-90", className)}
         {...loading}
       />
     </picture>

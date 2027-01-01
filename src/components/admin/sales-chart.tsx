@@ -21,7 +21,7 @@ export function SalesChart({ days }: { days: Day[] }) {
         {days.map((day, index) => (
           <button key={day.day} data-chart type="button" onClick={() => setSelected(index)} onMouseEnter={() => setSelected(index)} onFocus={() => setSelected(index)}
             aria-label={`${formatShortDate(`${day.day}T12:00:00Z`)} : ${formatPrice(day.total)}`} className="flex h-full flex-1 items-end px-[2px]">
-            <span className={cn("block w-full rounded-t-[4px]", index === selected ? "bg-foreground" : "bg-[#c79c7a]")} style={{ height: day.total ? `${Math.max(3, (day.total / max) * 100)}%` : 0 }} />
+            <span className={cn("block w-full rounded-t-[4px]", index === selected ? "bg-foreground" : "bg-brown/60")} style={{ height: day.total ? `${Math.max(3, (day.total / max) * 100)}%` : 0 }} />
           </button>
         ))}
       </div>

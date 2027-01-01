@@ -9,7 +9,7 @@ const steps = [
 
 export function Story() {
   return (
-    <section className="rail-scope overflow-hidden bg-primary py-16 text-white md:py-28">
+    <section className="rail-scope overflow-hidden bg-panel py-16 text-white md:py-28">
       <h2 className="title shell text-[2.75rem] md:text-7xl">Plus d’un an pour une gousse</h2>
       <ol className="rail rail-timeline shell mt-8 gap-4 md:mt-12 md:gap-8" tabIndex={0} aria-label="Les étapes de préparation">
         {steps.map((step, index) => (
