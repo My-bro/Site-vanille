@@ -70,17 +70,43 @@ def revolve(name, path, turns, axis=None, relief=None):
 
 # ---------------------------------------------------------------- la gousse
 
+def _bend():
+    """La gousse part de la goutte, monte, se referme en crochet, puis son long corps file vers la droite."""
+    s = np.linspace(-0.01, 26, 5000)
+    # angle depuis la verticale : presque droit au bout mouillé, puis la boucle, puis le corps qui redescend un peu
+    angle = -0.12 - 0.62 * ease(s, 0.1, 1.5) + 2.72 * ease(s, 1.1, 4.4) - 0.30 * ease(s, 4.2, 7.5) + 0.07 * np.sin(s * 0.9) * ease(s, 4, 7)
+    h = s[1] - s[0]
+    x, z = np.cumsum(np.sin(angle)) * h, np.cumsum(np.cos(angle)) * h
+    at = np.searchsorted(s, 0)
+    return s, x - x[at], z - z[at]
+
+
+BEND = _bend()
+
+
 def spine(s):
-    x = 0.10 * s + 0.085 * s**2 - 0.0012 * s**3 + 0.05 * np.sin(s * 0.9)
-    return np.stack([x, 0.05 * np.sin(s * 0.6), s * 0.97 - 0.008 * s**2], -1)
+    return np.stack([np.interp(s, BEND[0], BEND[1]), 0.05 * np.sin(s * 0.6), np.interp(s, BEND[0], BEND[2])], -1)
 
 
 def base_radius(s):
-    return (0.36 + 0.17 * ease(s, 0, 4.0)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.13), 0, 1)) * (1 + 0.05 * np.sin(s * 1.3) + 0.03 * np.sin(s * 3.1 + 1))
+    return (0.36 + 0.09 * ease(s, 0, 2.0) - 0.07 * ease(s, 1.9, 3.2) + 0.10 * ease(s, 3.6, 8)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.13), 0, 1)) * (1 + 0.05 * np.sin(s * 1.3) + 0.03 * np.sin(s * 3.1 + 1))
 
 
-def pod():
-    s, theta = np.linspace(0, 16, 2400), np.linspace(0, TAU, 560, endpoint=False)
+def behind(s):
+    """Une seconde gousse derrière, sa propre boucle relevée, qui croise la première."""
+    t = np.linspace(-0.01, 26, 5000)
+    angle = 3.3 - 3.5 * ease(t, -0.3, 1.5) - 0.34 * ease(t, 1.8, 6) + 0.07 * np.sin(t * 0.9)
+    h = t[1] - t[0]
+    x, z = np.cumsum(np.cos(angle)) * h, np.cumsum(np.sin(angle)) * h
+    return np.stack([3.5 + np.interp(s, t, x), 1.9 + 0.08 * np.sin(s * 0.7), 3.3 + np.interp(s, t, z)], -1)
+
+
+def behind_radius(s):
+    return (0.15 + 0.06 * np.exp(-((s - 0.1) / 0.14) ** 2)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.004) / 0.04), 0, 1)) + 0.19 * ease(s, 0.5, 4.5) + 0.012 * np.sin(s * 1.9)
+
+
+def pod(spine=spine, base_radius=base_radius):
+    s, theta = np.linspace(0, 24, 3600), np.linspace(0, TAU, 560, endpoint=False)
     S, T = np.meshgrid(s, theta, indexing="ij")
 
     def wander(strength, low, high):
@@ -152,14 +178,14 @@ def pod_material():
     for tex in (big, fine):
         l.new(attr.outputs["Vector"], tex.inputs["Vector"])
     ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.32, (0.012, 0.005, 0.0025, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.72, (0.120, 0.045, 0.018, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.32, (0.006, 0.0026, 0.0015, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.72, (0.050, 0.018, 0.008, 1)
     l.new(big.outputs["Fac"], ramp.inputs["Fac"]); l.new(ramp.outputs["Color"], p.inputs["Base Color"])
-    rough = n.new("ShaderNodeMapRange"); rough.inputs["To Min"].default_value = 0.30; rough.inputs["To Max"].default_value = 0.60
+    rough = n.new("ShaderNodeMapRange"); rough.inputs["To Min"].default_value = 0.12; rough.inputs["To Max"].default_value = 0.58
     l.new(fine.outputs["Fac"], rough.inputs["Value"]); l.new(rough.outputs["Result"], p.inputs["Roughness"])
-    bump = n.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.6; bump.inputs["Distance"].default_value = 0.05
+    bump = n.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.85; bump.inputs["Distance"].default_value = 0.05
     l.new(fine.outputs["Fac"], bump.inputs["Height"]); l.new(bump.outputs["Normal"], p.inputs["Normal"])
-    p.inputs["Specular IOR Level"].default_value = 0.35
+    p.inputs["Specular IOR Level"].default_value = 0.5
     p.inputs["Coat Weight"].default_value = 0.2; p.inputs["Coat Roughness"].default_value = 0.2
     return m
 
@@ -192,7 +218,7 @@ def bokeh():
         tone = np.array([[1.0, 0.62, 0.28], [0.95, 0.74, 0.46], [0.75, 0.36, 0.14]][r.integers(3)])
         image += disc[..., None] * tone * r.uniform(0.03, 0.30)
     image *= (0.30 + 0.70 * ease(y, 14 / 45, 0.385))[..., None]     # horizon fondu
-    image[y < 14 / 45] = 0.004                # sous la surface, rien ne brille
+    image[y < 13.8 / 45] = 0.004                # sous la surface, rien ne brille
     bm = bpy.data.images.new("decor", w, h, float_buffer=True)
     bm.pixels.foreach_set(np.concatenate([image, np.ones((h, w, 1))], -1).astype(np.float32).ravel())
     bm.pack()
@@ -244,7 +270,9 @@ world = bpy.data.worlds.new("w"); scene.world = world; world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.30, 0.150, 0.072, 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
-add("gousse", pod(), pod_material())
+skin = pod_material()
+add("gousse", pod(), skin)
+add("gousse2", pod(behind, behind_radius), skin)
 W, B = 72, 45                            # le décor, loin derrière
 wall = np.array([[(x, 26, z) for x in (-W / 2, W / 2)] for z in (SURFACE - 14, SURFACE - 14 + B)], float)
 back = add("decor", grid_mesh("decor", wall, closed=False), bokeh())
@@ -261,25 +289,33 @@ deep.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_val
 ring = np.linspace(0, TAU, 64, endpoint=False)
 add("fond", grid_mesh("fond", np.stack([np.stack([q * np.cos(ring), q * np.sin(ring), np.full(64, SURFACE - z)], -1) for q, z in ((0.01, 3.4), (60, 3.4), (68, 0.4))])), deep)
 
-area("contre", (-8, 8, 9), (0, 0, -2.5), (4, 9), 760, (1, 0.88, 0.74))
-area("bande", (7, 1, 1), (0, 0, -2), (1.6, 9), 330, (1, 0.86, 0.70))
+area("contre", (-14, 11, 11), (0, 0, -2.5), (6.5, 14), 2100, (1, 0.88, 0.74))
+area("bande", (21, 2, 4), (0, 0, -1), (4.8, 15), 2500, (1, 0.86, 0.70))
 area("face", (-5, -9, 6), (0, 0, -1), (4, 4), 360, (1, 0.94, 0.87)).visible_glossy = False
-area("peau", (3, -3, 7), (1, 0, 2), (1.2, 5), 260, (1, 0.90, 0.80))
+area("peau", (5, -5, 11), (6, 0, 4), (0.9, 13), 800, (1, 0.84, 0.70))
 
 cam = bpy.data.cameras.new("cam"); camera = bpy.data.objects.new("cam", cam)
 scene.collection.objects.link(camera); scene.camera = camera
 scene.render.resolution_x, scene.render.resolution_y = (1080, 1920) if phone else (2560, 1440)
 scene.render.resolution_percentage = int(100 * scale)
 scene.render.image_settings.file_format = "PNG"
-dist, pitch = (32, 0.15) if phone else (37, 0.13)
+dist, pitch = (72, 0.13) if phone else (66, 0.12)
 look = -2.9 if phone else -2.5
 cam.lens = 85 if phone else 80
 cam.clip_end = 300
 camera.location = (0, -dist * np.cos(pitch), look + dist * np.sin(pitch))
 camera.rotation_euler = (Vector((0, 0, look)) - camera.location).to_track_quat("-Z", "Y").to_euler()
 # La goutte tombe dans la moitié haute sur téléphone, à droite du texte sur ordinateur.
-cam.shift_x, cam.shift_y = (0, -0.135) if phone else (-0.17, 0.02)
+cam.shift_x, cam.shift_y = (0.14, -0.18) if phone else (-0.13, 0.083)
 cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, dist * np.cos(0), 0.55
+
+# La gouttelette lancée vers le haut par la rupture du filet rejoint l'essence de la pointe dès qu'elle la touche :
+# le calcul, lui, la laisse traverser la gousse.
+def tiny(shape):
+    return shape[:, 0].max() < 0.2
+
+
+absorbed = next(i for i, (drops, _) in enumerate(FORMS) if any(tiny(d) and d[:, 1].max() > drops[0][:, 1].min() for d in drops[1:]))
 
 os.makedirs(out, exist_ok=True)
 for index in range(first, last + 1, stride):
@@ -290,6 +326,7 @@ for index in range(first, last + 1, stride):
         mesh = obj.data
         bpy.data.objects.remove(obj); bpy.data.meshes.remove(mesh)
     drops, pools = FORMS[index]
+    drops = [d for k, d in enumerate(drops) if k == 0 or index < absorbed or not tiny(d)]
     for k, shape in enumerate(drops):
         add(f"essence{k}", revolve("goutte", coat(shape), 200, lean, edge) if k == 0 else revolve("goutte", shape, 200), liquid)
     for k, line in enumerate(pools):
@@ -297,7 +334,7 @@ for index in range(first, last + 1, stride):
             far = np.stack([np.geomspace(line[-1, 0] + 0.1, 70, 40), np.zeros(40)], -1)
             line = np.concatenate([line, far, [[70, -7], [1e-4, -7]]])
             line = line + np.array([0, SURFACE])
-            add(f"essence_bain{k}", revolve("bain", line, 400), bath)
+            add(f"essence_bain{k}", revolve("bain", line, 900), bath)
         else:
             add(f"essence_eclat{k}", revolve("goutte", line + np.array([0, SURFACE]), 200), liquid)
     scene.render.filepath = path
