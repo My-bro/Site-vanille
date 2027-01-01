@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { requestStockAlert } from "@/app/actions/shop";
 import type { Variant } from "@/lib/catalog";
@@ -26,7 +27,12 @@ function StockAlert({ variant }: { variant: Variant }) {
   );
 }
 
+const never = () => () => {};
+const dock = () => document.getElementById("dock");
+
 export function BuyBox({ product, variants, delivery }: Props) {
+  /** Téléphone : le bouton d’achat se pose au-dessus de la barre du pouce, dans le flux (voir shell.tsx). */
+  const place = useSyncExternalStore(never, dock, () => null);
   const [selected, setSelected] = useState((variants.find((variant) => variant.stock > 0) ?? variants[0]).id);
   const [quantity, setQuantity] = useState(1);
   const variant = variants.find((candidate) => candidate.id === selected)!;
@@ -66,14 +72,14 @@ export function BuyBox({ product, variants, delivery }: Props) {
         <div className="mt-5"><StockAlert key={variant.id} variant={variant} /></div>
       )}
 
-      {available && (
-        <div data-buy-bar className="fixed inset-x-0 bottom-(--tab-bar) z-30 flex items-center gap-4 border-t bg-background px-4 py-2.5 md:hidden">
+      {available && place && createPortal(
+        <div data-buy-bar className="page-in flex items-center gap-4 border-t bg-background px-4 py-2.5 md:hidden">
           <p className="min-w-0 leading-tight">
             <span className="block text-lg font-semibold tabular-nums">{formatPrice(variant.price * Math.min(quantity, max))}</span>
             <span className="block truncate text-sm text-muted-foreground">{variant.label}, {formatWeight(variant.weight_g * Math.min(quantity, max))}</span>
           </p>
           <Button size="lg" className="flex-1" onClick={add}>Ajouter au panier</Button>
-        </div>
+        </div>, place,
       )}
     </>
   );

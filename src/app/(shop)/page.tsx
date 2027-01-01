@@ -3,7 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { Photo } from "@/components/photo";
 import { Film } from "@/components/shop/film";
 import { Lives } from "@/components/shop/lives";
-import { Origin, Step } from "@/components/shop/origin";
+import { Step } from "@/components/shop/step";
+import { Story } from "@/components/shop/story";
 import { QuickAdd } from "@/components/shop/quick-add";
 import { Stage } from "@/components/shop/stage";
 import { Button } from "@/components/ui/button";
@@ -65,9 +66,9 @@ export default async function Home() {
   return (
     <>
       {/* Tout tient sur un écran, rien ne se fige : la goutte tombe seule, au ralenti, et la page défile quand on veut. */}
-      <section className="relative isolate flex min-h-[max(31rem,calc(100svh-6.3rem-var(--tab-bar)))] flex-col justify-end overflow-hidden bg-[#140b06] text-white md:min-h-[calc(100svh-4rem)] md:justify-center">
+      <section className="relative isolate flex min-h-[max(31rem,calc(var(--screen)-6.3rem))] flex-col justify-end overflow-hidden bg-[#1e120b] text-white md:min-h-[calc(100svh-4rem)] md:justify-center">
         <Film folder="essence" version={3} priority alt="Une goutte d’essence ambrée perle au bout d’une gousse de vanille" className="absolute inset-0 -z-20" imageClassName="object-[50%_0%] max-md:portrait:-top-[16vw] max-md:portrait:h-[calc(100%+16vw)] landscape:object-[68%_60%]" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-linear-to-t from-[#140b06] via-[#140b06]/70 to-transparent md:landscape:inset-y-0 md:landscape:h-auto md:landscape:w-3/5 md:landscape:bg-linear-to-r md:landscape:via-[#140b06]/35" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-linear-to-t from-[#1e120b] via-[#1e120b]/70 to-transparent md:landscape:inset-y-0 md:landscape:h-auto md:landscape:w-3/5 md:landscape:bg-linear-to-r md:landscape:via-[#1e120b]/35" />
         <div className="shell pt-72 pb-5 md:py-16">
           <h1 className="title text-[clamp(2.4rem,11.5vw,4rem)] leading-[0.98] md:max-w-[9ch] md:text-[clamp(4.25rem,7.6vw,8.5rem)] md:leading-[0.94]">Tout le parfum, goutte à goutte</h1>
           <p className="mt-3 max-w-sm leading-snug text-white/85 md:mt-7 md:text-lg">Une gousse met plus d’un an à le concentrer. Les nôtres viennent de Madagascar.</p>
@@ -77,7 +78,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Origin />
+      <Story />
 
       <Stage
         products={stage.map((product) => ({ slug: product.slug, name: product.name, tagline: product.tagline, photo: scene(product), weight: defaultVariant(product).weight_g, available: inStock(product), item: cartItem(product) }))}
@@ -90,7 +91,7 @@ export default async function Home() {
         more={thresholds.length > 0 && <p>Livraison offerte dès {formatPrice(Math.min(...thresholds))} en France métropolitaine.</p>}
       />
 
-      <section className="bg-secondary pt-16 md:pt-32">
+      <section className="bg-[#1e120b] pt-16 text-white [--brown:#dba87c] md:pt-32">
         <div className="shell mb-8 md:mb-14 md:flex md:items-end md:justify-between md:gap-10">
           <div>
             <Step>Ce soir</Step>

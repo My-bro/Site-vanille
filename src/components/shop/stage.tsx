@@ -42,30 +42,34 @@ export function Stage({ products, heading, more }: { products: StageItem[]; head
   if (!current) return null;
   return (
     <>
-      <section className="pt-16 pb-14 md:hidden">
-        <div className="shell">{heading}</div>
-        <ul className="rail mt-8 gap-3 px-5" aria-label="Nos vanilles" tabIndex={0}>
+      <section data-scene className="rail-scope relative bg-[#1e120b] text-white [--brown:#dba87c] md:hidden">
+        <div className="shell pointer-events-none absolute inset-x-0 top-20 z-10">{heading}</div>
+        <ul className="rail rail-timeline [scroll-padding-inline:0]" aria-label="Nos vanilles" tabIndex={0}>
           {products.map((product) => (
-            <li key={product.slug} className="relative flex h-[min(70svh,36rem)] min-h-108 w-[86vw] items-end overflow-hidden rounded-lg">
-              <Photo name={product.photo} sizes="86vw" className="absolute inset-0 size-full" />
-              <div className={cn("relative m-2.5 w-full rounded-md p-4", glass)}>
+            <li key={product.slug} className="relative flex h-[max(36rem,var(--screen))] w-full snap-always items-end overflow-hidden">
+              <Photo name={product.photo} sizes="100vw" className="absolute inset-0 size-full" />
+              <div aria-hidden className="absolute inset-x-0 top-0 h-3/5 bg-linear-to-b from-[#1e120b] via-[#1e120b]/70 via-35% to-transparent" />
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/75 via-40% to-transparent" />
+              <div className="shell relative mb-11">
                 <h3 className="title mb-2 text-3xl">{product.name}</h3>
                 <Offer product={product} />
               </div>
             </li>
           ))}
         </ul>
-        {more && <div className="shell mt-8 text-muted-foreground">{more}</div>}
+        {products.length > 1 && <div aria-hidden className="absolute inset-x-5 top-[calc(max(36rem,var(--screen))-1.25rem)] h-0.5 overflow-hidden bg-white/25"><div className="rail-progress h-full origin-left bg-white" /></div>}
+        {more && <div className="shell pt-4 text-white/80">{more}</div>}
       </section>
 
-      <section className="relative isolate flex min-h-[max(44rem,calc(100svh-4rem))] flex-col overflow-hidden bg-[#1e120b] text-white [--brown:#dba87c] max-md:hidden">
+      <section className="relative isolate flex min-h-[max(44rem,var(--screen))] flex-col overflow-hidden bg-[#1e120b] text-white [--brown:#dba87c] max-md:hidden">
         {products.map((product, index) => (
           <div key={product.slug} aria-hidden={index !== active} className={cn("absolute inset-0 -z-20 transition-opacity duration-700 ease-out", index === active ? "opacity-100" : "opacity-0")}>
             <Photo name={product.photo} sizes="100vw" className="size-full" />
           </div>
         ))}
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-[#150c07]/95 via-[#1e120b]/80 via-45% to-transparent to-85%" />
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-2/5 bg-linear-to-b from-[#150c07]/50 to-transparent" />
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-2/5 bg-linear-to-b from-[#1e120b] to-transparent" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-linear-to-t from-[#1e120b] to-transparent" />
         <div className="shell flex flex-1 flex-col justify-between gap-12 py-16 lg:py-20">
           {heading}
           <div className="flex items-end justify-between gap-12">

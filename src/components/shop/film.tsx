@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { scroller } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
 const WIDE = "(min-aspect-ratio: 1/1)";
@@ -41,7 +42,7 @@ export function Film({ folder, version, framerate = 60, alt, priority, className
   useEffect(() => {
     const node = frame.current;
     if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const sight = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "120% 0px" });
+    const sight = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { root: scroller(), rootMargin: "120% 0px" });
     sight.observe(node);
     return () => sight.disconnect();
   }, []);
