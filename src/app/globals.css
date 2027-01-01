@@ -24,7 +24,7 @@
   --ring: #8a5230;
   --brown: #8a5230;
   --success: #3f6b3a;
-  --radius: 0.5rem;
+  --radius: 0.125rem;
 }
 
 @theme inline {
@@ -50,10 +50,10 @@
   --color-ring: var(--ring);
   --color-brown: var(--brown);
   --color-success: var(--success);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) * 2);
 }
 
 @layer base {
@@ -102,9 +102,10 @@
 
 @utility title {
   font-family: var(--font-title);
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.06;
+  font-weight: 300;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 @utility shell {
