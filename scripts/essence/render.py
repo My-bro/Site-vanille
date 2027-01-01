@@ -71,10 +71,10 @@ def revolve(name, path, turns, axis=None, relief=None):
 # ---------------------------------------------------------------- la gousse
 
 def _bend():
-    """La pointe pend, puis la gousse se courbe et part vers la droite : on la voit sur toute sa longueur."""
+    """La gousse part de la goutte, monte, se referme en crochet, puis son long corps file vers la droite."""
     s = np.linspace(-0.01, 26, 5000)
-    tip = np.arctan(0.10 + 0.17 * s + 0.045 * np.cos(s * 0.9))
-    angle = tip * (1 - ease(s, 0.8, 3.6)) + ease(s, 0.8, 3.6) * (1.34 + 0.13 * np.sin(s * 0.55 - 1.2))
+    # angle depuis la verticale : presque droit au bout mouillé, puis la boucle, puis le corps qui redescend un peu
+    angle = -0.12 - 0.62 * ease(s, 0.1, 1.5) + 2.72 * ease(s, 1.1, 4.4) - 0.30 * ease(s, 4.2, 7.5) + 0.07 * np.sin(s * 0.9) * ease(s, 4, 7)
     h = s[1] - s[0]
     x, z = np.cumsum(np.sin(angle)) * h, np.cumsum(np.cos(angle)) * h
     at = np.searchsorted(s, 0)
@@ -89,20 +89,20 @@ def spine(s):
 
 
 def base_radius(s):
-    return (0.36 + 0.09 * ease(s, 0, 4.0) - 0.05 * ease(s, 2, 5)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.13), 0, 1)) * (1 + 0.05 * np.sin(s * 1.3) + 0.03 * np.sin(s * 3.1 + 1))
+    return (0.36 + 0.09 * ease(s, 0, 2.0) - 0.07 * ease(s, 1.9, 3.2) + 0.10 * ease(s, 3.6, 8)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.01) / 0.13), 0, 1)) * (1 + 0.05 * np.sin(s * 1.3) + 0.03 * np.sin(s * 3.1 + 1))
 
 
-def crook(s):
-    """La seconde gousse : sa queue en crochet, puis un long corps qui croise la première, derrière elle."""
+def behind(s):
+    """Une seconde gousse derrière, sa propre boucle relevée, qui croise la première."""
     t = np.linspace(-0.01, 26, 5000)
-    angle = 3.5 - 3.72 * ease(t, -0.35, 1.6) - 0.30 * ease(t, 2.0, 6) + 0.07 * np.sin(t * 0.9)
+    angle = 3.3 - 3.5 * ease(t, -0.3, 1.5) - 0.34 * ease(t, 1.8, 6) + 0.07 * np.sin(t * 0.9)
     h = t[1] - t[0]
     x, z = np.cumsum(np.cos(angle)) * h, np.cumsum(np.sin(angle)) * h
-    return np.stack([1.5 + np.interp(s, t, x), 1.35 + 0.08 * np.sin(s * 0.7), 3.15 + np.interp(s, t, z)], -1)
+    return np.stack([3.5 + np.interp(s, t, x), 1.9 + 0.08 * np.sin(s * 0.7), 3.3 + np.interp(s, t, z)], -1)
 
 
-def crook_radius(s):
-    return (0.17 + 0.07 * np.exp(-((s - 0.1) / 0.14) ** 2)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.004) / 0.04), 0, 1)) + 0.21 * ease(s, 0.5, 4.5) + 0.012 * np.sin(s * 1.9)
+def behind_radius(s):
+    return (0.15 + 0.06 * np.exp(-((s - 0.1) / 0.14) ** 2)) * np.sqrt(np.clip(1 - np.exp(-(s + 0.004) / 0.04), 0, 1)) + 0.19 * ease(s, 0.5, 4.5) + 0.012 * np.sin(s * 1.9)
 
 
 def pod(spine=spine, base_radius=base_radius):
@@ -272,7 +272,7 @@ world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
 skin = pod_material()
 add("gousse", pod(), skin)
-add("gousse2", pod(crook, crook_radius), skin)
+add("gousse2", pod(behind, behind_radius), skin)
 W, B = 72, 45                            # le décor, loin derrière
 wall = np.array([[(x, 26, z) for x in (-W / 2, W / 2)] for z in (SURFACE - 14, SURFACE - 14 + B)], float)
 back = add("decor", grid_mesh("decor", wall, closed=False), bokeh())
@@ -309,6 +309,14 @@ camera.rotation_euler = (Vector((0, 0, look)) - camera.location).to_track_quat("
 cam.shift_x, cam.shift_y = (0.14, -0.18) if phone else (-0.13, 0.083)
 cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, dist * np.cos(0), 0.55
 
+# La gouttelette lancée vers le haut par la rupture du filet rejoint l'essence de la pointe dès qu'elle la touche :
+# le calcul, lui, la laisse traverser la gousse.
+def tiny(shape):
+    return shape[:, 0].max() < 0.2
+
+
+absorbed = next(i for i, (drops, _) in enumerate(FORMS) if any(tiny(d) and d[:, 1].max() > drops[0][:, 1].min() for d in drops[1:]))
+
 os.makedirs(out, exist_ok=True)
 for index in range(first, last + 1, stride):
     path = f"{out}/{index:03d}.png"
@@ -318,6 +326,7 @@ for index in range(first, last + 1, stride):
         mesh = obj.data
         bpy.data.objects.remove(obj); bpy.data.meshes.remove(mesh)
     drops, pools = FORMS[index]
+    drops = [d for k, d in enumerate(drops) if k == 0 or index < absorbed or not tiny(d)]
     for k, shape in enumerate(drops):
         add(f"essence{k}", revolve("goutte", coat(shape), 200, lean, edge) if k == 0 else revolve("goutte", shape, 200), liquid)
     for k, line in enumerate(pools):
