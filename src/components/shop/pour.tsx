@@ -193,9 +193,9 @@ export function Pour({ beats }: { beats: Beat[] }) {
           <source media={`(prefers-reduced-motion: reduce) and ${WIDE}`} srcSet={url("ecran", 2560, 24)} />
           <source media="(prefers-reduced-motion: reduce)" srcSet={url("telephone", 1080, 24)} />
           <source media={WIDE} srcSet={`${url("ecran", 1440, 0)} 1440w, ${url("ecran", 2560, 0)} 2560w`} sizes="100vw" />
-          <img src={url("telephone", 720, 0)} srcSet={`${url("telephone", 720, 0)} 720w, ${url("telephone", 1080, 0)} 1080w`} sizes="100vw" alt="Une gousse de vanille d’où coule un filet d’essence ambrée" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_100%] landscape:object-[64%_100%]" />
+          <img suppressHydrationWarning src={url("telephone", 720, 0)} srcSet={`${url("telephone", 720, 0)} 720w, ${url("telephone", 1080, 0)} 1080w`} sizes="100vw" alt="Une gousse de vanille d’où coule un filet d’essence ambrée" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_100%] landscape:object-[64%_100%]" />
         </picture>
-        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
+        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0 transition-opacity duration-500" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#1e120b] via-[#1e120b]/60 to-transparent md:landscape:hidden" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-40 bg-linear-to-t from-[#1e120b] to-transparent md:landscape:block" />
         {beats.map(({ from, className, content }, index) => (

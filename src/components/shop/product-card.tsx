@@ -27,7 +27,7 @@ export function ProductCard({ product, sizes, priority }: { product: Product; si
       <p className="text-[15px] text-muted-foreground">{variant.label}</p>
       <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
         <span className="tabular-nums">{formatPrice(variant.price)}</span>
-        <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(variant.price, variant.weight_g)}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{formatPricePerKg(variant.price, variant.weight_g, variant.label)}</span>
       </p>
     </article>
   );

@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-/* Écran assez haut pour figer une étape entière. */
 
 :root {
   --background: #ffffff;
@@ -118,6 +117,25 @@
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
+  /* Rien n'apparaît d'un coup : une image reste invisible tant qu'elle n'est pas prête, puis monte en fondu (src/lib/smooth.ts). */
+  @media (scripting: enabled) {
+    img {
+      transition: opacity 600ms ease-out;
+    }
+    img:not([data-in]) {
+      opacity: 0;
+    }
+    html[data-fonts="wait"] .title {
+      opacity: 0;
+    }
+    html[data-fonts="in"] .title {
+      animation: appear 500ms ease-out;
+    }
+  }
+  /* iOS 26 laisse parfois les barres fixes décalées après un défilement rapide : src/lib/smooth.ts mesure l'écart. */
+  .ios-anchor {
+    translate: 0 var(--anchor, 0);
+  }
   h1,
   h2,
   h3 {
@@ -220,6 +238,15 @@
   timeline-scope: --rail;
 }
 
+/* Changement de page : le contenu monte en fondu au lieu de remplacer le précédent d'un coup. */
+.page-in {
+  animation: appear 350ms ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;

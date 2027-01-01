@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 const steps = [
-  { title: "Marier la fleur", time: "Un seul jour", text: "Une pointe de bois soulève la fine membrane qui sépare le pollen du pistil, le pouce les rapproche. Le geste vient d’Edmond Albius, enfant esclave à La Réunion, en 1841." },
-  { title: "Attendre", time: "8 à 9 mois", text: "La gousse grandit sur la liane. Verte, elle ne sent rien encore. Autrefois, chaque famille y piquait son motif avec un petit outil de bois garni de pointes." },
-  { title: "Échauder, sécher", time: "2 à 3 mois", text: "Trois minutes dans une eau à 65 °C, un à deux jours au chaud sous des couvertures, puis le soleil du matin et l’ombre des claies, jour après jour. La gousse brunit et s’assouplit." },
-  { title: "Affiner", time: "Plusieurs mois", text: "Rangées en malles de bois, les gousses finissent de développer leur parfum. On les trie ensuite une à une, au toucher et à l’œil." },
+  { title: "Marier la fleur", time: "Un seul jour", short: "Une pointe de bois, une fleur, un seul matin pour la féconder.", text: "Une pointe de bois soulève la fine membrane qui sépare le pollen du pistil, le pouce les rapproche. Le geste vient d’Edmond Albius, enfant esclave à La Réunion, en 1841." },
+  { title: "Attendre", time: "8 à 9 mois", short: "La gousse grandit sur la liane. Verte, elle ne sent rien encore.", text: "La gousse grandit sur la liane. Verte, elle ne sent rien encore. Autrefois, chaque famille y piquait son motif avec un petit outil de bois garni de pointes." },
+  { title: "Échauder, sécher", time: "2 à 3 mois", short: "Soleil le matin, ombre l’après-midi. Elle brunit et s’assouplit.", text: "Trois minutes dans une eau à 65 °C, un à deux jours au chaud sous des couvertures, puis le soleil du matin et l’ombre des claies, jour après jour. La gousse brunit et s’assouplit." },
+  { title: "Affiner", time: "Plusieurs mois", short: "En malle de bois, le parfum se développe lentement.", text: "Rangées en malles de bois, les gousses finissent de développer leur parfum. On les trie ensuite une à une, au toucher et à l’œil." },
 ];
 
 /** Montage de scripts/etapes : quatre plans de 7,5 s, fondus compris, et une boucle sans raccord. */
@@ -18,6 +18,8 @@ const EARLY = 0.45;
 /** En allant à une étape, on arrive juste après le fondu. */
 const startOf = (index: number) => (index ? index * STEP + 0.02 : 0);
 
+/** À augmenter à chaque nouveau montage. */
+const VERSION = 2;
 const WIDE = "(min-width: 768px)";
 const shapeNow = () => (matchMedia(WIDE).matches ? "paysage" : "portrait");
 
@@ -31,6 +33,9 @@ export function Story() {
   const [playing, setPlaying] = useState(false);
   /** Mouvement réduit : pas de vidéo, une image fixe par étape. */
   const [still, setStill] = useState(false);
+  /** Film chargé en entier avant lecture : Safari n'a besoin d'aucune requête partielle, et rien ne se fige en route. */
+  const [source, setSource] = useState<{ shape: string; url: string } | null>(null);
+  const [shown, setShown] = useState(false);
 
   // La vidéo n'est demandée qu'à l'approche, dans le format de l'écran.
   useEffect(() => {
@@ -56,8 +61,25 @@ export function Story() {
   }, []);
 
   useEffect(() => {
+    if (!shape || still) return;
+    const abort = new AbortController();
+    let url = "";
+    const modern = document.createElement("video").canPlayType('video/mp4; codecs="av01.0.09M.08"') === "probably";
+    (async () => {
+      for (const file of modern ? [`${shape}-av1`, shape] : [shape]) {
+        const response = await fetch(`/etapes/${file}.mp4?v=${VERSION}`, { signal: abort.signal });
+        if (!response.ok) continue;
+        url = URL.createObjectURL(await response.blob());
+        if (abort.signal.aborted) return URL.revokeObjectURL(url);
+        return setSource({ shape, url });
+      }
+    })().catch(() => {});
+    return () => { abort.abort(); if (url) URL.revokeObjectURL(url); setSource(null); setShown(false); };
+  }, [shape, still]);
+
+  useEffect(() => {
     const node = stage.current, film = video.current;
-    if (!node || !film || !shape || still) return;
+    if (!node || !film || !source) return;
     let raf = 0;
     const tick = () => {
       const time = film.currentTime % LOOP;
@@ -67,7 +89,7 @@ export function Story() {
       bars.current.forEach((bar, i) => { if (bar) bar.style.transform = `scaleX(${i === index ? Math.min(1, inside / STEP) : i < index ? 1 : 0})`; });
       raf = film.paused ? 0 : requestAnimationFrame(tick);
     };
-    const onPlay = () => { setPlaying(true); if (!raf) raf = requestAnimationFrame(tick); };
+    const onPlay = () => { setPlaying(true); setShown(true); if (!raf) raf = requestAnimationFrame(tick); };
     const onPause = () => setPlaying(false);
     const onSeek = () => { if (!raf) raf = requestAnimationFrame(tick); };
     film.addEventListener("play", onPlay);
@@ -85,7 +107,7 @@ export function Story() {
       film.removeEventListener("pause", onPause);
       film.removeEventListener("seeked", onSeek);
     };
-  }, [shape, still]);
+  }, [source]);
 
   const go = (index: number) => {
     setActive(index);
@@ -103,25 +125,21 @@ export function Story() {
   };
 
   const step = steps[active];
-  const poster = (format: string) => `/etapes/${format}${still ? `-${active + 1}` : ""}.webp`;
+  const poster = (format: string) => `/etapes/${format}${still || (!shown && active) ? `-${active + 1}` : ""}.webp?v=${VERSION}`;
   return (
-    <section className="bg-[#1e120b] pt-16 text-white md:pt-28">
-      <h2 className="title shell text-[2.75rem] md:text-7xl">Plus d’un an pour une gousse</h2>
-      <div ref={stage} className="relative isolate mt-8 flex min-h-[min(46rem,calc(100svh-9rem))] flex-col justify-end overflow-hidden md:mt-12 md:min-h-[max(38rem,min(calc(100svh-4rem),62vw))]">
+    <section className="bg-[#1e120b] pt-8 text-white md:pt-28">
+      <h2 className="title shell relative z-10 text-[2.75rem] md:text-7xl">Plus d’un an pour une gousse</h2>
+      <div ref={stage} className="relative isolate -mt-32 flex min-h-[min(46rem,calc(100svh-4rem-var(--tab-bar)))] flex-col justify-end overflow-hidden md:mt-12 md:min-h-[max(38rem,min(calc(100svh-4rem),62vw))]">
         <picture className="contents [&>source]:hidden">
           <source media={WIDE} srcSet={poster("paysage")} />
-          <img src={poster("portrait")} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
+          <img suppressHydrationWarning src={poster("portrait")} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         </picture>
-        {shape && !still && (
-          <video key={shape} ref={video} muted loop playsInline autoPlay={false} preload="auto" aria-label="Les étapes, de la fleur mariée à la main aux gousses affinées" className="absolute inset-0 -z-20 size-full object-cover">
-            <source src={`/etapes/${shape}-av1.mp4`} type='video/mp4; codecs="av01.0.09M.08"' />
-            <source src={`/etapes/${shape}.mp4`} type="video/mp4" />
-          </video>
-        )}
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-[#1e120b] to-transparent md:h-40" />
+        {source && <video key={source.url} ref={video} src={source.url} muted loop playsInline preload="auto" aria-label="Les étapes, de la fleur mariée à la main aux gousses affinées" className={`absolute inset-0 -z-20 size-full object-cover transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`} />}
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-56 bg-linear-to-b from-[#1e120b] to-transparent md:h-40" />
 
-        {/* Verre fumé : assez sombre pour rester lisible sur la fleur claire comme sur la claie. */}
-        <div className="bg-[#1a0f09]/72 backdrop-blur-xl backdrop-saturate-150 [box-shadow:inset_0_1px_0_rgb(255_255_255/0.14)]">
+        {/* Verre fumé léger : il naît en fondu, sans ligne, et laisse deviner l'image. */}
+        <div className="relative">
+          <div aria-hidden className="absolute inset-x-0 -top-24 bottom-0 -z-10 bg-linear-to-t from-[#1a0f09]/75 to-[#1a0f09]/25 backdrop-blur-[5px] [mask-image:linear-gradient(to_top,black_62%,transparent)] md:-top-32" />
           <div className="shell pt-5 pb-4 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start md:gap-16 md:pt-9 md:pb-6">
             {/* Les quatre textes occupent la même case : le panneau garde sa hauteur d'une étape à l'autre. */}
             <div className="grid md:contents">
@@ -131,7 +149,7 @@ export function Story() {
                     <h3 className="title text-4xl md:text-6xl">{item.title}</h3>
                     <p className="mt-2 font-medium text-[#e6c3a0] md:mt-3 md:text-lg">{item.time}</p>
                   </div>
-                  <p className={`mt-3 leading-relaxed text-white/90 transition-[opacity,translate] duration-500 md:col-start-2 md:row-start-1 md:mt-1 md:text-lg ${index === active ? "opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}>{item.text}</p>
+                  <p className={`mt-3 text-white md:leading-relaxed transition-[opacity,translate] duration-500 md:col-start-2 md:row-start-1 md:mt-1 md:text-lg ${index === active ? "opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}><span className="md:hidden">{item.short}</span><span className="max-md:hidden">{item.text}</span></p>
                 </div>
               ))}
             </div>

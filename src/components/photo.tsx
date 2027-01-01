@@ -29,6 +29,7 @@ export function Photo({ name, alt, sizes, className, priority }: Props) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
+        suppressHydrationWarning
         src={url(1280)}
         srcSet={MEDIA_WIDTHS.map((w) => `${url(w)} ${w}w`).join(", ")}
         sizes={sizes}
@@ -49,6 +50,7 @@ export function Photo({ name, alt, sizes, className, priority }: Props) {
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
       { }
       <img
+        suppressHydrationWarning
         src={`/photos/${name}-${photo.widths[Math.min(1, photo.widths.length - 1)]}.webp`}
         srcSet={set("webp")}
         sizes={sizes}

@@ -20,7 +20,7 @@ function Offer({ product, large }: { product: StageItem; large?: boolean }) {
       <p className={cn("leading-snug text-white/85", large && "text-lg")}>{tagline}</p>
       <p className={cn("mt-3 flex flex-wrap items-baseline gap-x-2", large && "mt-5")}>
         <span className="text-xl tabular-nums">{formatPrice(item.price)}</span>
-        <span className="text-sm text-white/75 tabular-nums">{item.label}, {formatPricePerKg(item.price, weight)}</span>
+        <span className="text-sm text-white/75 tabular-nums">{item.label}, {formatPricePerKg(item.price, weight, item.label)}</span>
       </p>
       <div className={cn("mt-4 flex gap-2", large && "mt-6")}>
         <Button asChild size="lg" className="h-11 flex-1 bg-white text-ink hover:bg-white/90">
