@@ -1,32 +1,50 @@
 "use client";
 
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { X, ZoomIn } from "lucide-react";
 import { Photo } from "@/components/photo";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
-/** Le doigt fait défiler, l’indicateur suit le défilement sur le compositeur. */
-export function Gallery({ photos, name }: { photos: string[]; name: string }) {
-  const rail = useRef<HTMLDivElement>(null);
-  const move = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth, behavior: "smooth" });
+/** Agrandissement plein écran : un appui grossit jusqu’à la définition d’origine, le doigt déplace. */
+function Zoom({ photo, name, children }: { photo: string; name: string; children: React.ReactNode }) {
+  const [close, setClose] = useState(false);
   return (
-    <div className="rail-scope relative md:sticky md:top-20">
-      <div ref={rail} className="rail rail-timeline [scroll-padding-inline:0] md:rounded-lg" tabIndex={0} role="region" aria-label={`Photos, ${name}`}>
+    <Dialog onOpenChange={() => setClose(false)}>
+      <DialogTrigger className="group/zoom relative block size-full cursor-zoom-in" aria-label={`Agrandir la photo, ${name}`}>
+        {children}
+        <span className="absolute top-3 right-3 grid size-10 place-items-center bg-white/90 text-ink md:opacity-0 md:transition-opacity md:group-hover/zoom:opacity-100 md:group-focus-visible/zoom:opacity-100"><ZoomIn className="size-4.5" strokeWidth={1.5} /></span>
+      </DialogTrigger>
+      <DialogContent showCloseButton={false} aria-describedby={undefined} className="h-svh w-screen max-w-none gap-0 rounded-none border-0 bg-panel p-0 sm:max-w-none">
+        <DialogTitle className="sr-only">{name}</DialogTitle>
+        <div className="size-full overflow-auto overscroll-contain">
+          <button type="button" onClick={() => setClose(!close)} aria-label={close ? "Revenir à la photo entière" : "Voir de plus près"} className={cn("block", close ? "w-[260vw] cursor-zoom-out md:w-[180vw]" : "size-full cursor-zoom-in")}>
+            <Photo name={photo} sizes={close ? "260vw" : "100vw"} className={cn("dark:brightness-100", close ? "h-auto w-full" : "size-full bg-transparent! object-contain")} />
+          </button>
+        </div>
+        <DialogClose className="absolute top-4 right-4 grid size-11 place-items-center bg-white text-ink" aria-label="Fermer"><X className="size-5" strokeWidth={1.5} /></DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Téléphone : le doigt fait défiler, l’indicateur suit sur le compositeur. Grand écran : toutes les photos, d’un coup d’œil. */
+export function Gallery({ photos, name }: { photos: string[]; name: string }) {
+  return (
+    <div className="rail-scope relative">
+      <div className="rail rail-timeline [scroll-padding-inline:0] md:grid md:grid-cols-2 md:gap-2" tabIndex={0} role="region" aria-label={`Photos, ${name}`}>
         {photos.map((photo, index) => (
-          <div key={photo} className="w-full">
-            <Photo name={photo} priority={index === 0} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[4/5] w-full" />
+          <div key={photo} className={cn("w-full", (index === 0 || (photos.length % 2 === 0 && index === photos.length - 1)) && "md:col-span-2")}>
+            <Zoom photo={photo} name={name}>
+              <Photo name={photo} priority={index === 0} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[4/5] w-full" />
+            </Zoom>
           </div>
         ))}
       </div>
       {photos.length > 1 && (
-        <>
-          <div className="absolute inset-x-5 bottom-4 h-0.5 overflow-hidden rounded-full bg-white/45">
-            <div className="rail-progress h-full origin-left bg-white" />
-          </div>
-          <div className="absolute right-4 bottom-8 hidden gap-2 md:flex">
-            <button type="button" aria-label="Photo précédente" onClick={() => move(-1)} className="grid size-11 place-items-center rounded-md bg-white"><ChevronLeft className="size-5" /></button>
-            <button type="button" aria-label="Photo suivante" onClick={() => move(1)} className="grid size-11 place-items-center rounded-md bg-white"><ChevronRight className="size-5" /></button>
-          </div>
-        </>
+        <div className="absolute inset-x-5 bottom-4 h-0.5 overflow-hidden bg-white/45 md:hidden">
+          <div className="rail-progress h-full origin-left bg-white" />
+        </div>
       )}
     </div>
   );

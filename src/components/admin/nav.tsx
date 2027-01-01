@@ -28,7 +28,7 @@ export function AdminNav({ todo, unread }: { todo: number; unread: number }) {
             className={cn("flex flex-1 flex-col items-center gap-1 pt-2.5 pb-1.5 text-xs font-medium md:h-11 md:flex-none md:flex-row md:gap-3 md:rounded-md md:px-3 md:py-0 md:text-[15px]", active ? "text-foreground md:bg-secondary" : "text-muted-foreground")}>
             <span className="relative">
               <Icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} />
-              {badge > 0 && <span className="absolute -top-1.5 -right-3 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-white tabular-nums">{badge}</span>}
+              {badge > 0 && <span className="absolute -top-1.5 -right-3 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brown px-1 text-[11px] font-bold text-brown-foreground tabular-nums">{badge}</span>}
             </span>
             {label}
           </Link>

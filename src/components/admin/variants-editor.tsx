@@ -13,7 +13,7 @@ export function VariantsEditor({ variants }: { variants: Variant[] }) {
   return (
     <div className="grid gap-3">
       {rows.map((row) => (
-        <div key={row.key} className="grid grid-cols-3 gap-3 rounded-lg bg-secondary p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end [&_input]:bg-white">
+        <div key={row.key} className="grid grid-cols-3 gap-3 rounded-lg bg-secondary p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end [&_input]:bg-background">
           <input type="hidden" name="variant_id" value={row.id ?? 0} />
           <input type="hidden" name="variant_seen" value={row.stock ?? 0} />
           <TextField label="Format" name="variant_label" defaultValue={row.label} required placeholder="Tube de 5 gousses" className="col-span-3 md:col-span-1" />

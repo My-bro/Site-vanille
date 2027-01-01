@@ -9,11 +9,16 @@ export function ProductCard({ product, sizes, priority }: { product: Product; si
   return (
     <article className="group relative">
       <div className="relative overflow-hidden rounded-lg">
-        <Photo name={product.photos[0] ?? ""} sizes={sizes} priority={priority} className="aspect-[4/5] w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+        <Photo name={product.photos[0] ?? ""} sizes={sizes} priority={priority} className="aspect-[4/5] w-full" />
+        {product.photos[1] && (
+          <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 max-md:hidden" aria-hidden>
+            <Photo name={product.photos[1]} alt="" sizes={sizes} className="size-full" />
+          </div>
+        )}
         <div className="absolute right-2 bottom-2 z-10">
           {inStock(product)
             ? <QuickAdd item={{ variantId: variant.id, slug: product.slug, name: product.name, label: variant.label, price: variant.price, photo: product.photos[0] ?? null }} />
-            : <span className="rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold">Épuisé</span>}
+            : <span className="rounded-md bg-white text-ink px-2.5 py-1.5 text-sm font-semibold">Épuisé</span>}
         </div>
       </div>
       <h3 className="mt-3 leading-snug font-medium">

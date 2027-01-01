@@ -140,8 +140,8 @@
     "alt": "Gros cristaux de sucre dans un bocal en verre"
   },
   "cannelle": {
-    "width": 4800,
-    "height": 4464,
+    "width": 5000,
+    "height": 4000,
     "widths": [
       640,
       960,
@@ -149,8 +149,8 @@
       2160,
       3840
     ],
-    "color": "rgb(232 222 213)",
-    "alt": "Bâtons de cannelle et anis étoilé sur fond blanc"
+    "color": "rgb(210 184 169)",
+    "alt": "Bâtons de cannelle posés sur un tissu crème"
   },
   "poivre-noir": {
     "width": 4800,
@@ -202,5 +202,29 @@
     ],
     "color": "rgb(94 63 69)",
     "alt": "Fèves tonka entières, brunes et ridées"
+  },
+  "gousse-crosse": {
+    "width": 1514,
+    "height": 1892,
+    "widths": [
+      640,
+      960,
+      1440,
+      1514
+    ],
+    "color": "rgb(184 170 164)",
+    "alt": "Extrémité recourbée d'une gousse de vanille, vue de près"
+  },
+  "gousse-peau": {
+    "width": 1803,
+    "height": 1442,
+    "widths": [
+      640,
+      960,
+      1440,
+      1803
+    ],
+    "color": "rgb(162 148 142)",
+    "alt": "Peau striée et brillante d'une gousse de vanille, vue de près"
   }
 }

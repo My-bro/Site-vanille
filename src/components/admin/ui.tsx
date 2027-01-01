@@ -24,9 +24,9 @@ export function Panel({ title, children, className }: { title?: string; children
 
 const tones: Record<OrderStatus, string> = {
   pending: "bg-secondary text-muted-foreground",
-  paid: "bg-brown text-white",
-  preparing: "bg-[#f1dfcf] text-[#6b3a1a]",
-  shipped: "bg-[#e6eee4] text-success",
+  paid: "bg-brown text-brown-foreground",
+  preparing: "bg-stage-2 text-foreground",
+  shipped: "bg-success/15 text-success",
   delivered: "bg-secondary text-foreground",
   cancelled: "bg-secondary text-muted-foreground line-through",
   refunded: "bg-destructive/10 text-destructive",

@@ -25,6 +25,44 @@
       "warmth": 0.02
     }
   },
+  "gousse-crosse": {
+    "title": "Gousses de vanille sur tissu clair",
+    "page": "https://www.pexels.com/photo/close-up-of-vanilla-beans-14381802/",
+    "file": "https://images.pexels.com/photos/14381802/pexels-photo-14381802.jpeg",
+    "original": "pexels-14381802.jpg",
+    "author": "qwirkiandco",
+    "licence": "Licence Pexels",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "alt": "Extrémité recourbée d'une gousse de vanille, vue de près",
+    "grade": {
+      "warmth": 0.02
+    },
+    "crop": [
+      0.5,
+      0.14,
+      0.42,
+      0.656
+    ]
+  },
+  "gousse-peau": {
+    "title": "Gousses de vanille sur tissu clair",
+    "page": "https://www.pexels.com/photo/close-up-of-vanilla-beans-14381802/",
+    "file": "https://images.pexels.com/photos/14381802/pexels-photo-14381802.jpeg",
+    "original": "pexels-14381802.jpg",
+    "author": "qwirkiandco",
+    "licence": "Licence Pexels",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "alt": "Peau striée et brillante d'une gousse de vanille, vue de près",
+    "grade": {
+      "warmth": 0.02
+    },
+    "crop": [
+      0.12,
+      0.42,
+      0.5,
+      0.5
+    ]
+  },
   "gousses-graines": {
     "title": "Botte de gousses de vanille",
     "page": "https://unsplash.com/photos/a-bundle-of-sticks-sitting-on-top-of-a-wooden-table-fIGw-jVGy5g",
@@ -163,19 +201,13 @@
   },
   "cannelle": {
     "title": "Bâtons de cannelle",
-    "page": "https://unsplash.com/photos/brown-wooden-stick-with-white-background-HJfUAiy488A",
-    "file": "https://images.unsplash.com/photo-1601379760622-0d2e7ad24c11?fm=jpg&q=92&w=6000",
-    "original": "unsplash-1601379760622.jpg",
-    "author": "Tijana Drndarski",
-    "licence": "Licence Unsplash",
-    "licenceUrl": "https://unsplash.com/license",
-    "alt": "Bâtons de cannelle et anis étoilé sur fond blanc",
-    "crop": [
-      0,
-      0.36,
-      1,
-      0.62
-    ],
+    "page": "https://www.pexels.com/photo/14381804/",
+    "file": "https://images.pexels.com/photos/14381804/pexels-photo-14381804.jpeg",
+    "original": "pexels-14381804.jpg",
+    "author": "qwirkiandco",
+    "licence": "Licence Pexels",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "alt": "Bâtons de cannelle posés sur un tissu crème",
     "grade": {
       "warmth": 0.02
     }

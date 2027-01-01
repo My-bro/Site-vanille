@@ -53,7 +53,7 @@ export default async function Tracking({ params, searchParams }: PageProps<"/sui
               return (
                 <li key={step.status} className="relative flex min-h-13 gap-4 last:min-h-0" aria-current={index === reached ? "step" : undefined}>
                   {index < path.length - 1 && <span className={cn("absolute top-7 bottom-0 left-[13px] w-0.5", index < reached ? "bg-foreground" : "bg-border")} />}
-                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2", done ? "border-foreground bg-foreground text-white" : "border-input bg-white")}>{done && <Check className="size-4" strokeWidth={3} />}</span>
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2", done ? "border-foreground bg-foreground text-background" : "border-input bg-white")}>{done && <Check className="size-4" strokeWidth={3} />}</span>
                   <span className={cn("pt-0.5", done ? "font-semibold" : "text-muted-foreground")}>{step.label}</span>
                 </li>
               );

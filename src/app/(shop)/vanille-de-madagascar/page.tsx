@@ -36,13 +36,13 @@ export default async function Madagascar() {
   const from = vanilla.length ? formatPrice(fromPrice(vanilla[0])) : null;
   return (
     <>
-      <section className="relative isolate flex min-h-[calc(100svh-11rem)] flex-col justify-end overflow-hidden bg-primary text-white">
+      <section className="relative isolate flex min-h-[calc(100svh-11rem)] flex-col justify-end overflow-hidden bg-panel text-white">
         <Photo name="foret" priority sizes="100vw" className="absolute inset-0 -z-20 size-full" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#1c0f09]/95 via-[#1c0f09]/40 to-[#1c0f09]/10" />
         <div className="shell pt-40 pb-10 md:pb-20">
           <h1 className="title max-w-[12ch] text-[clamp(2.75rem,12.5vw,7rem)]">Elle naît au nord-est de Madagascar</h1>
           <p className="mt-4 max-w-lg text-lg text-white/85">Forêt humide, chaleur, pluie : la région de la Sava réunit ce que demande cette orchidée. L’île fournit environ 80 % de la vanille du monde.</p>
-          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white hover:bg-white/90 max-md:hidden"><a href="#choisir">Voir les gousses{from && `, dès ${from}`}</a></Button>
+          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90 max-md:hidden"><a href="#choisir">Voir les gousses{from && `, dès ${from}`}</a></Button>
         </div>
       </section>
 
