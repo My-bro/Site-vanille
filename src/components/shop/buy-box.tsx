@@ -67,7 +67,7 @@ export function BuyBox({ product, variants, delivery }: Props) {
       )}
 
       {available && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t bg-background px-4 pt-3 pb-safe md:hidden">
+        <div data-buy-bar className="fixed inset-x-0 bottom-(--tab-bar) z-30 flex items-center gap-4 border-t bg-background px-4 py-2.5 md:hidden">
           <p className="min-w-0 leading-tight">
             <span className="block text-lg font-semibold tabular-nums">{formatPrice(variant.price * Math.min(quantity, max))}</span>
             <span className="block truncate text-sm text-muted-foreground">{variant.label}, {formatWeight(variant.weight_g * Math.min(quantity, max))}</span>

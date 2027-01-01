@@ -81,19 +81,19 @@ export function Header() {
   );
 }
 
-/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran. Masquée là où un bouton d’achat prend sa place. */
+/** Barre du pouce : les quatre gestes les plus fréquents, en bas de l’écran. Masquée seulement pendant la commande. */
 export function TabBar() {
   const pathname = usePathname();
   const count = useCount();
-  if (/^\/(produit|commande|paiement-test|c\/|vanille-de-madagascar)/.test(pathname)) return null;
+  if (/^\/(commande|paiement-test)/.test(pathname)) return null;
   const tab = (active: boolean) => cn("flex flex-1 flex-col items-center gap-1 pt-2.5 pb-1.5 text-xs font-medium", active ? "text-foreground" : "text-muted-foreground");
   const items = [
     { href: "/", label: "Accueil", icon: House, active: pathname === "/" },
-    { href: "/boutique", label: "Boutique", icon: Store, active: pathname.startsWith("/boutique") },
-    { href: "/vanille-de-madagascar", label: "Madagascar", icon: Leaf, active: false },
+    { href: "/boutique", label: "Boutique", icon: Store, active: /^\/(boutique|produit)/.test(pathname) },
+    { href: "/vanille-de-madagascar", label: "Madagascar", icon: Leaf, active: pathname === "/vanille-de-madagascar" },
   ];
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 flex h-(--tab-bar) border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
       {items.map(({ href, label, icon: Icon, active }) => (
         <Link key={href} href={href} className={tab(active)} aria-current={active ? "page" : undefined}>
           <Icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} />

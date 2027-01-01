@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
 import { CreatorCode } from "@/components/shop/creator-code";
 import { ProductCard } from "@/components/shop/product-card";
-import { StickyCta } from "@/components/shop/sticky-cta";
 import { Story } from "@/components/shop/story";
 import { Button } from "@/components/ui/button";
 import { brand } from "@/lib/brand";
@@ -28,7 +27,6 @@ export default async function CreatorPage({ params }: PageProps<"/c/[slug]">) {
   const products = await getProducts();
   const picked = creator.picks.flatMap((slug) => products.find((product) => product.slug === slug) ?? []);
   const picks = picked.length ? picked : products.filter((product) => product.category === "vanille");
-  const offer = creator.discount_pct ? `-${creator.discount_pct} % avec ${creator.code}` : `Code ${creator.code}`;
 
   return (
     <>
@@ -40,7 +38,7 @@ export default async function CreatorPage({ params }: PageProps<"/c/[slug]">) {
           <p className="mb-4 inline-block rounded-sm bg-white px-2.5 py-1 text-sm font-semibold text-ink">Collaboration commerciale</p>
           <h1 className="title max-w-[14ch] text-[clamp(2.5rem,11vw,5.5rem)]">La sélection de {creator.name}</h1>
           {creator.headline && <p className="mt-4 max-w-lg text-lg text-white/85">{creator.headline}</p>}
-          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90 max-md:hidden"><a href="#selection">Voir la sélection</a></Button>
+          <Button asChild size="lg" variant="secondary" className="mt-6 bg-white text-ink hover:bg-white/90"><a href="#selection">Voir la sélection</a></Button>
         </div>
       </section>
       <CreatorCode code={creator.code} discountPct={creator.discount_pct} name={creator.name} />
@@ -57,7 +55,6 @@ export default async function CreatorPage({ params }: PageProps<"/c/[slug]">) {
         <Link href="/boutique" className="mt-10 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Voir toute la boutique, le code reste actif</Link>
       </section>
       <Story />
-      <StickyCta href="#selection" label="Voir la sélection" note={offer} />
     </>
   );
 }
