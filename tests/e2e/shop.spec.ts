@@ -345,10 +345,10 @@ test.describe("Accueil", () => {
     await page.waitForTimeout(3000);
     const before = await seen();
     await page.evaluate(() => scrollTo(0, innerHeight * 2.2));
-    await expect(page.getByText("Et tout son parfum")).toBeVisible();
+    await expect(page.getByText("Tout le parfum est là")).toBeVisible();
     await expect(buy).toBeHidden();
     expect(await seen()).not.toBe(before);
-    await page.getByRole("heading", { name: "Une fleur, une seule journée" }).scrollIntoViewIfNeeded();
+    await page.getByRole("heading", { name: "On la marie à la main" }).scrollIntoViewIfNeeded();
     await expect(canvas).not.toBeInViewport();
   });
 
@@ -442,4 +442,19 @@ test.describe("Tenue à l’écran", () => {
       }
     });
   }
+});
+
+test.describe("Page Madagascar", () => {
+  test("montre les étapes une à une et recadre la bonne gousse", async ({ page }) => {
+    await page.goto("/vanille-de-madagascar");
+    await expect(page.getByRole("heading", { name: "Plus d’un an pour une gousse" })).toBeVisible();
+    const dry = page.getByRole("button", { name: /Échauder, sécher/ });
+    await dry.scrollIntoViewIfNeeded();
+    await dry.click();
+    await expect(page.getByText(/Trois minutes dans une eau à 65/)).toBeVisible();
+    const sign = page.getByRole("button", { name: "Elle brille" });
+    await sign.scrollIntoViewIfNeeded();
+    await sign.click();
+    await expect(page.getByText(/Ce sont ses huiles/)).toBeVisible();
+  });
 });
