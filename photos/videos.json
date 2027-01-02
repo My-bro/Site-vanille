@@ -6,5 +6,12 @@
     "licence": "Licence Pexels",
     "licenceUrl": "https://www.pexels.com/license/",
     "note": "Lieu non précisé par l’auteur : ne pas écrire que c’est à Madagascar."
+  },
+  "bois": {
+    "title": "Planches de bois brun (texture de la malle)",
+    "page": "https://unsplash.com/photos/brown-parquet-flooring-vbjIjLY4MXQ",
+    "author": "Dan Meyers",
+    "licence": "Licence Unsplash",
+    "licenceUrl": "https://unsplash.com/license"
   }
 }
